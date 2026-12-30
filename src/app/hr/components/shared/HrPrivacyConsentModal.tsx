@@ -20,6 +20,8 @@ interface Props {
   employeeName: string;
   departmentName: string;
   hasBiometricCredential: boolean;
+  isTestMode?: boolean;
+  onClose?: () => void;
   onCompleted: (record: HrPrivacyConsentRecord) => void;
   onLogout: () => void;
 }
@@ -38,6 +40,8 @@ export function HrPrivacyConsentModal({
   employeeName,
   departmentName,
   hasBiometricCredential,
+  isTestMode = false,
+  onClose,
   onCompleted,
   onLogout,
 }: Props) {
@@ -235,7 +239,14 @@ export function HrPrivacyConsentModal({
               )}
 
               {sec.afterParagraphs?.map((p, idx) => (
-                <p key={idx} className="text-slate-700">
+                <p
+                  key={idx}
+                  className={
+                    sec.id === "sec5"
+                      ? "rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 font-semibold text-slate-900"
+                      : "text-slate-700"
+                  }
+                >
                   {p}
                 </p>
               ))}
@@ -398,14 +409,25 @@ export function HrPrivacyConsentModal({
 
         {/* 하단 고정 액션 바 */}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-6">
-          <button
-            type="button"
-            onClick={onLogout}
-            disabled={submitting}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
-          >
-            로그아웃
-          </button>
+          {isTestMode && onClose ? (
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={submitting}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+            >
+              닫기
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onLogout}
+              disabled={submitting}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap"
+            >
+              로그아웃
+            </button>
+          )}
 
           <button
             type="button"

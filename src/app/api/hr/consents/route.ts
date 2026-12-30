@@ -103,7 +103,14 @@ export async function GET(req: Request) {
 
     const form = await ensureActiveConsentForm();
     const pool = getErpPool();
-    const recRes = await pool.query<{
+    const reqUrl = new URL(req.url);
+    const requestedEmpId = Number(reqUrl.searchParams.get("employeeId") || 0);
+    const isAdminOrManager =
+      session.roleCode === "ADMIN" || session.roleCode === "MANAGER";
+    const targetEmpId =
+      requestedEmpId > 0 && isAdminOrManager ? requestedEmpId : session.uid;
+
+    const historyRes = await pool.query<{
       id: number;
       employee_id: number;
       form_code: string;
@@ -114,38 +121,46 @@ export async function GET(req: Request) {
       biometric_method: string;
       device_label: string;
       responded_at: Date;
+      form_content_hash: string;
+      form_content_snapshot: string;
     }>(
       `SELECT id, employee_id, form_code, consent_version, notice_acknowledged,
-              gps_consent_status, biometric_auth_code, biometric_method, device_label, responded_at
+              gps_consent_status, biometric_auth_code, biometric_method, device_label,
+              responded_at,
+              COALESCE(form_content_hash, '') AS form_content_hash,
+              COALESCE(form_content_snapshot, '') AS form_content_snapshot
        FROM hr_sa_privacy_consents
-       WHERE employee_id = $1 AND form_code = $2 AND consent_version = $3
-       ORDER BY responded_at DESC, id DESC
-       LIMIT 1`,
-      [session.uid, form.formCode, form.version]
+       WHERE employee_id = $1 AND form_code = $2
+       ORDER BY responded_at DESC, id DESC`,
+      [targetEmpId, form.formCode]
     );
-    const r = recRes.rows[0];
-    const myConsent: HrPrivacyConsentRecord | null = r
-      ? {
-          id: Number(r.id),
-          employeeId: Number(r.employee_id),
-          formCode: String(r.form_code),
-          consentVersion: String(r.consent_version),
-          noticeAcknowledged: Boolean(r.notice_acknowledged),
-          gpsConsentStatus:
-            String(r.gps_consent_status).toUpperCase() === "DISAGREED"
-              ? "DISAGREED"
-              : "AGREED",
-          biometricAuthCode: String(r.biometric_auth_code),
-          biometricMethod: String(r.biometric_method || "WEBAUTHN_AUTH"),
-          deviceLabel: String(r.device_label || ""),
-          respondedAt: new Date(r.responded_at).toISOString(),
-        }
-      : null;
+
+    const history: HrPrivacyConsentRecord[] = historyRes.rows.map((r) => ({
+      id: Number(r.id),
+      employeeId: Number(r.employee_id),
+      formCode: String(r.form_code),
+      consentVersion: String(r.consent_version),
+      noticeAcknowledged: Boolean(r.notice_acknowledged),
+      gpsConsentStatus:
+        String(r.gps_consent_status).toUpperCase() === "DISAGREED"
+          ? "DISAGREED"
+          : "AGREED",
+      biometricAuthCode: String(r.biometric_auth_code),
+      biometricMethod: String(r.biometric_method || "WEBAUTHN_AUTH"),
+      deviceLabel: String(r.device_label || ""),
+      respondedAt: new Date(r.responded_at).toISOString(),
+      formContentHash: String(r.form_content_hash || ""),
+      formContentSnapshot: String(r.form_content_snapshot || ""),
+    }));
+
+    const myConsent =
+      history.find((h) => h.consentVersion === form.version) || null;
 
     return NextResponse.json({
       success: true,
       form,
       myConsent,
+      history,
     });
   } catch (err) {
     console.error("[GET /api/hr/consents]", err);
@@ -262,6 +277,12 @@ export async function POST(req: Request) {
       now,
     });
 
+    const formContentSnapshot = JSON.stringify(form);
+    const formContentHash = crypto
+      .createHash("sha256")
+      .update(formContentSnapshot, "utf8")
+      .digest("hex");
+
     const client = await pool.connect();
     let insertedId = 0;
     let respondedAtIso = now.toISOString();
@@ -275,8 +296,9 @@ export async function POST(req: Request) {
         `INSERT INTO hr_sa_privacy_consents (
            employee_id, form_code, consent_version, notice_acknowledged,
            gps_consent_status, biometric_auth_code, biometric_method,
-           webauthn_credential_id, device_uid, device_label, client_ip, responded_at
-         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, NOW())
+           webauthn_credential_id, device_uid, device_label, client_ip,
+           form_content_snapshot, form_content_hash, responded_at
+         ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, NOW())
          RETURNING id, responded_at`,
         [
           session.uid,
@@ -290,6 +312,8 @@ export async function POST(req: Request) {
           deviceUid,
           deviceLabel,
           clientIp,
+          formContentSnapshot,
+          formContentHash,
         ]
       );
       insertedId = Number(insRes.rows[0].id);
@@ -313,6 +337,8 @@ export async function POST(req: Request) {
       biometricMethod,
       deviceLabel,
       respondedAt: respondedAtIso,
+      formContentHash,
+      formContentSnapshot,
     };
 
     return NextResponse.json({

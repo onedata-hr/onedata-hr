@@ -588,6 +588,13 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "첫 로그인 개인정보 처리 안내 및 선택 동의서 모달. 1~6항 전문 표출, 위치정보 동의·부동의 선택 및 지문·Face ID 생체인증 서명 제출을 처리한다.",
   },
+  "src/app/hr/components/shared/HrPrivacyConsentPrintModal.tsx": {
+    layer: "L2_UI_SHARED",
+    menuId: "HR_CONSENT",
+    counterpart: "src/app/api/hr/consents/route.ts",
+    description:
+      "개인정보수집동의서 버전별 이력 조회 및 공식 A4 프린터 인쇄·PDF 저장 모달. 서명 당시 양식 스냅샷과 생체인증 고유번호를 출력한다.",
+  },
 
   // =========================================================================
   // L9_DB_RPA_SCRIPTS — 명세 사전 추가 파일

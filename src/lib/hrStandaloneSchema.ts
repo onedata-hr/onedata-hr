@@ -743,6 +743,8 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       );
       CREATE INDEX IF NOT EXISTS idx_hr_sa_privacy_consents_emp
         ON hr_sa_privacy_consents(employee_id, consent_version, responded_at DESC);
+      ALTER TABLE hr_sa_privacy_consents ADD COLUMN IF NOT EXISTS form_content_snapshot TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_sa_privacy_consents ADD COLUMN IF NOT EXISTS form_content_hash VARCHAR(64) NOT NULL DEFAULT '';
 
       ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS employment_type VARCHAR(30) NOT NULL DEFAULT 'REGULAR';
       ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS wage_type VARCHAR(30) NOT NULL DEFAULT 'MONTHLY';

@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "41ae0343c811df5c",
+  "specFingerprint": "a06adbbfa3ebdf40",
   "summary": {
-    "totalErpFiles": 88,
-    "totalLines": 53402,
-    "totalKB": 1953.3,
+    "totalErpFiles": 89,
+    "totalLines": 53930,
+    "totalKB": 1973.8,
     "godFileCount": 7,
     "largeStaticDataCount": 0,
     "highCouplingHubCount": 8,
@@ -19,22 +19,22 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 8,
-      "totalLines": 1417,
-      "totalKB": 43.4
+      "totalLines": 1425,
+      "totalKB": 43.7
     },
     {
       "key": "L2_UI_SHARED",
       "label": "공통 UI 컴포넌트 계층",
-      "fileCount": 6,
-      "totalLines": 1603,
-      "totalKB": 52.6
+      "fileCount": 7,
+      "totalLines": 2052,
+      "totalKB": 69.8
     },
     {
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 20,
-      "totalLines": 21605,
-      "totalKB": 811.3
+      "totalLines": 21638,
+      "totalKB": 812.7
     },
     {
       "key": "L4_UI_SUBMODULES",
@@ -47,8 +47,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 계층",
       "fileCount": 24,
-      "totalLines": 13395,
-      "totalKB": 460.9
+      "totalLines": 13421,
+      "totalKB": 461.9
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -61,15 +61,15 @@
       "key": "L8_DOMAIN_LIBS",
       "label": "공통 도메인·보안·연동 라이브러리 계층",
       "fileCount": 18,
-      "totalLines": 7195,
-      "totalKB": 271.5
+      "totalLines": 7200,
+      "totalKB": 271.8
     },
     {
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "명세 스크립트 계층",
       "fileCount": 3,
-      "totalLines": 2184,
-      "totalKB": 88.6
+      "totalLines": 2191,
+      "totalKB": 88.9
     }
   ],
   "files": [
@@ -134,9 +134,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 605,
-      "sizeBytes": 34739,
-      "sizeKB": 33.9,
+      "lines": 612,
+      "sizeBytes": 35123,
+      "sizeKB": 34.3,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -477,9 +477,9 @@
     },
     {
       "path": "src/app/api/hr/consents/route.ts",
-      "lines": 336,
-      "sizeBytes": 10200,
-      "sizeKB": 10,
+      "lines": 362,
+      "sizeBytes": 11196,
+      "sizeKB": 10.9,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 계층",
       "menuId": "HR_CONSENT",
@@ -1369,9 +1369,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
-      "lines": 2051,
-      "sizeBytes": 81993,
-      "sizeKB": 80.1,
+      "lines": 2084,
+      "sizeBytes": 83421,
+      "sizeKB": 81.5,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -1385,6 +1385,7 @@
         "src/app/hr/components/desktop/DesktopCompanyManagePanel.tsx",
         "src/app/hr/components/desktop/DesktopPersonnelMovementPanel.tsx",
         "src/app/hr/components/shared/HrLocationMap.tsx",
+        "src/app/hr/components/shared/HrPrivacyConsentPrintModal.tsx",
         "src/app/hr/components/shared/HrSharedUi.tsx",
         "src/lib/hrClientApi.ts",
         "src/lib/hrStandaloneDomain.ts",
@@ -2018,9 +2019,9 @@
     },
     {
       "path": "src/app/hr/components/shared/HrPrivacyConsentModal.tsx",
-      "lines": 443,
-      "sizeBytes": 17249,
-      "sizeKB": 16.8,
+      "lines": 465,
+      "sizeBytes": 17989,
+      "sizeKB": 17.6,
       "layer": "L2_UI_SHARED",
       "layerLabel": "공통 UI 컴포넌트 계층",
       "menuId": "HR_CONSENT",
@@ -2044,6 +2045,34 @@
       "dbTables": [],
       "optimizationSignals": [],
       "description": "첫 로그인 개인정보 처리 안내 및 선택 동의서 모달. 1~6항 전문 표출, 위치정보 동의·부동의 선택 및 지문·Face ID 생체인증 서명 제출을 처리한다."
+    },
+    {
+      "path": "src/app/hr/components/shared/HrPrivacyConsentPrintModal.tsx",
+      "lines": 427,
+      "sizeBytes": 16834,
+      "sizeKB": 16.4,
+      "layer": "L2_UI_SHARED",
+      "layerLabel": "공통 UI 컴포넌트 계층",
+      "menuId": "HR_CONSENT",
+      "counterpart": "src/app/api/hr/consents/route.ts",
+      "exports": [
+        "HrPrivacyConsentPrintModal"
+      ],
+      "internalImports": [
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrPrivacyConsentForm.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/consents"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "개인정보수집동의서 버전별 이력 조회 및 공식 A4 프린터 인쇄·PDF 저장 모달. 서명 당시 양식 스냅샷과 생체인증 고유번호를 출력한다."
     },
     {
       "path": "src/app/hr/components/shared/HrRegulationCompareTable.tsx",
@@ -2182,9 +2211,9 @@
     },
     {
       "path": "src/app/hr/page.tsx",
-      "lines": 793,
-      "sizeBytes": 29547,
-      "sizeKB": 28.9,
+      "lines": 801,
+      "sizeBytes": 29864,
+      "sizeKB": 29.2,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "HR_SHELL",
@@ -2359,10 +2388,11 @@
         "src/app/hr/components/shared/HrAccountSwitchModal.tsx",
         "src/app/hr/components/shared/HrChangePasswordModal.tsx",
         "src/app/hr/components/shared/HrPrivacyConsentModal.tsx",
+        "src/app/hr/components/shared/HrPrivacyConsentPrintModal.tsx",
         "src/app/hr/page.tsx",
         "src/lib/hrWebAuthnClient.ts"
       ],
-      "fanIn": 32,
+      "fanIn": 33,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -2428,8 +2458,8 @@
     },
     {
       "path": "src/lib/hrPrivacyConsentForm.ts",
-      "lines": 173,
-      "sizeBytes": 7714,
+      "lines": 174,
+      "sizeBytes": 7725,
       "sizeKB": 7.5,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
@@ -2447,9 +2477,10 @@
       "importedBy": [
         "src/app/api/hr/bootstrap/route.ts",
         "src/app/api/hr/consents/route.ts",
-        "src/app/hr/components/shared/HrPrivacyConsentModal.tsx"
+        "src/app/hr/components/shared/HrPrivacyConsentModal.tsx",
+        "src/app/hr/components/shared/HrPrivacyConsentPrintModal.tsx"
       ],
-      "fanIn": 3,
+      "fanIn": 4,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
@@ -2686,9 +2717,9 @@
     },
     {
       "path": "src/lib/hrStandaloneSchema.ts",
-      "lines": 1155,
-      "sizeBytes": 69683,
-      "sizeKB": 68,
+      "lines": 1157,
+      "sizeBytes": 69916,
+      "sizeKB": 68.3,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -2833,9 +2864,9 @@
     },
     {
       "path": "src/lib/hrStandaloneTypes.ts",
-      "lines": 985,
-      "sizeBytes": 25443,
-      "sizeKB": 24.8,
+      "lines": 987,
+      "sizeBytes": 25503,
+      "sizeKB": 24.9,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
       "menuId": "HR_SHARED",
@@ -2985,6 +3016,7 @@
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
         "src/app/hr/components/shared/HrAccountSwitchModal.tsx",
         "src/app/hr/components/shared/HrPrivacyConsentModal.tsx",
+        "src/app/hr/components/shared/HrPrivacyConsentPrintModal.tsx",
         "src/app/hr/page.tsx",
         "src/lib/hrAnnualLeaveExcel.ts",
         "src/lib/hrApprovalLineResolver.ts",
@@ -2992,7 +3024,7 @@
         "src/lib/hrStandaloneSession.ts",
         "src/lib/hrWeeklyApprovalService.ts"
       ],
-      "fanIn": 54,
+      "fanIn": 55,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [

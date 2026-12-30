@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
-import { ArrowLeftRight, Building2, Download, Edit3, FolderTree, MapPin, Plus, Save, Search, Trash2, UserPlus, Users, Wifi, X } from "lucide-react";
+import { ArrowLeftRight, Building2, Download, Edit3, FolderTree, MapPin, Plus, Printer, Save, Search, Trash2, UserPlus, Users, Wifi, X } from "lucide-react";
 import { exportHrRowsToXlsx, hrApiFetch } from "@/lib/hrClientApi";
 import { getKstTodayYmd, resolveEffectiveWorkRule, toIpWildcardBand } from "@/lib/hrStandaloneDomain";
 import {
@@ -22,6 +22,7 @@ import {
   type HrWageType,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
+import { HrPrivacyConsentPrintModal } from "../shared/HrPrivacyConsentPrintModal";
 import { DesktopCompanyManagePanel } from "./DesktopCompanyManagePanel";
 import { DesktopPersonnelMovementPanel } from "./DesktopPersonnelMovementPanel";
 import type { HrDesktopViewProps } from "./DesktopAttendanceLedgerView";
@@ -165,6 +166,11 @@ export function DesktopOrgDirectoryView({
   const [dirDeptFilter, setDirDeptFilter] = useState<string>("ALL");
   const [dirTodayFilter, setDirTodayFilter] = useState<string>("ALL");
   const [dirKeyword, setDirKeyword] = useState<string>("");
+  const [consentPrintTarget, setConsentPrintTarget] = useState<{
+    id: number;
+    name: string;
+    departmentName: string;
+  } | null>(null);
 
   const mergedCards: HrEmployeeCard[] = useMemo(() => {
     if (isManagerOrAdmin && data.employeeCards.length > 0) {
@@ -1709,6 +1715,7 @@ export function DesktopOrgDirectoryView({
                   <th>직책</th>
                   <th className="whitespace-nowrap">금일근태</th>
                   <th className="whitespace-nowrap">개인정보동의</th>
+                  <th className="whitespace-nowrap">동의서 출력</th>
                   <th className="whitespace-nowrap">생체인증번호</th>
                   <th className="whitespace-nowrap">동의일시</th>
                   <th className="whitespace-nowrap">휴대전화</th>
@@ -1721,7 +1728,7 @@ export function DesktopOrgDirectoryView({
                 {filteredDirectory.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={13}
+                      colSpan={14}
                       className="text-center text-[var(--hr-ink-muted)]"
                     >
                       내용 없음
@@ -1756,6 +1763,22 @@ export function DesktopOrgDirectoryView({
                             const cm = getConsentBadgeMeta(emp.privacyConsentStatus);
                             return <HrBadge label={cm.label} tone={cm.tone} />;
                           })()}
+                        </td>
+                        <td className="whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConsentPrintTarget({
+                                id: emp.id,
+                                name: emp.name,
+                                departmentName: emp.departmentName,
+                              })
+                            }
+                            className="hr-btn hr-btn-sm whitespace-nowrap inline-flex items-center gap-1"
+                          >
+                            <Printer className="w-3 h-3" />
+                            <span>인쇄·PDF</span>
+                          </button>
                         </td>
                         <td className="font-mono text-xs text-[var(--hr-ink-sub)] whitespace-nowrap">
                           {emp.privacyConsentAuthCode || "-"}
@@ -2042,6 +2065,16 @@ export function DesktopOrgDirectoryView({
             </div>
           </form>
         </div>
+      ) : null}
+
+      {consentPrintTarget ? (
+        <HrPrivacyConsentPrintModal
+          open={Boolean(consentPrintTarget)}
+          employeeId={consentPrintTarget.id}
+          employeeName={consentPrintTarget.name}
+          departmentName={consentPrintTarget.departmentName}
+          onClose={() => setConsentPrintTarget(null)}
+        />
       ) : null}
     </div>
   );

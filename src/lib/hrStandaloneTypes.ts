@@ -396,6 +396,8 @@ export interface HrPrivacyConsentRecord {
   biometricMethod: string;
   deviceLabel: string;
   respondedAt: string;
+  formContentHash?: string;
+  formContentSnapshot?: string;
 }
 
 export interface HrEmployeePublic {

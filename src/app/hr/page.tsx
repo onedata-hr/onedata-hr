@@ -140,6 +140,7 @@ export default function HrStandalonePage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [pwdModalOpen, setPwdModalOpen] = useState(false);
   const [pwdBannerDismissed, setPwdBannerDismissed] = useState(false);
+  const [consentTestOpen, setConsentTestOpen] = useState(false);
   const [switchModalOpen, setSwitchModalOpen] = useState(false);
   const [restoringAccount, setRestoringAccount] = useState(false);
   const [deferredPwaPrompt, setDeferredPwaPrompt] =
@@ -156,6 +157,9 @@ export default function HrStandalonePage() {
       setSurfaceMode("MOBILE");
     } else if (modeParam === "pc" || modeParam === "desktop") {
       setSurfaceMode("DESKTOP");
+    }
+    if (params.get("testConsent") === "1") {
+      setConsentTestOpen(true);
     }
 
     const handleResize = () => {
@@ -465,15 +469,19 @@ export default function HrStandalonePage() {
       {bootstrapData ? (
         <HrPrivacyConsentModal
           open={
-            ENABLE_FIRST_LOGIN_PRIVACY_CONSENT_MODAL &&
-            surfaceMode === "MOBILE" &&
-            !bootstrapData.myPrivacyConsent &&
-            !bootstrapData.impersonator
+            consentTestOpen ||
+            (ENABLE_FIRST_LOGIN_PRIVACY_CONSENT_MODAL &&
+              surfaceMode === "MOBILE" &&
+              !bootstrapData.myPrivacyConsent &&
+              !bootstrapData.impersonator)
           }
           employeeName={bootstrapData.user.name}
           departmentName={bootstrapData.myCard?.departmentName || ""}
           hasBiometricCredential={Boolean(bootstrapData.myCard?.hasBiometricCredential)}
+          isTestMode={consentTestOpen}
+          onClose={() => setConsentTestOpen(false)}
           onCompleted={(record) => {
+            setConsentTestOpen(false);
             showToast(
               `동의서 서명 완료 (${record.gpsConsentStatus === "AGREED" ? "GPS 동의" : "GPS 부동의"} · ${record.biometricAuthCode})`
             );
