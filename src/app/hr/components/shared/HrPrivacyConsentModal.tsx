@@ -172,11 +172,31 @@ export function HrPrivacyConsentModal({
             {form.leadNotice}
           </div>
 
-          {form.sections.map((sec) => (
-            <section key={sec.id} className="space-y-2">
-              <h3 className="text-sm font-bold text-slate-900 sm:text-base">
-                {sec.heading}
-              </h3>
+          {form.sections.map((sec) => {
+            const isOptionalGps = sec.id === "sec5";
+            return (
+            <section
+              key={sec.id}
+              className={`space-y-2 ${
+                isOptionalGps
+                  ? "rounded-lg border border-blue-200 bg-blue-50/40 p-3"
+                  : ""
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-slate-900 sm:text-base">
+                  {sec.heading}
+                </h3>
+                <span
+                  className={`shrink-0 rounded px-2 py-0.5 text-[11px] font-bold whitespace-nowrap ${
+                    isOptionalGps
+                      ? "border border-blue-300 bg-blue-100 text-blue-900"
+                      : "border border-slate-300 bg-slate-100 text-slate-700"
+                  }`}
+                >
+                  {isOptionalGps ? "선택 동의·부동의" : "법정 안내"}
+                </span>
+              </div>
 
               {sec.paragraphs?.map((p, idx) => (
                 <p key={idx} className="text-slate-700">
@@ -222,13 +242,18 @@ export function HrPrivacyConsentModal({
 
               {/* 제5항 직후: 개인위치정보 선택 동의/부동의 선택 박스 */}
               {sec.id === "sec5" && (
-                <div className="mt-2 rounded-lg border border-slate-300 bg-slate-50 p-3">
-                  <div className="mb-2 text-xs font-bold text-slate-900 sm:text-sm">
-                    {form.gpsChoiceLabel}
+                <div className="mt-2 rounded-lg border border-slate-300 bg-white p-3">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-slate-900 sm:text-sm">
+                      {form.gpsChoiceLabel}
+                    </span>
+                    <span className="text-[11px] font-semibold text-slate-500 whitespace-nowrap">
+                      1개 선택 필수
+                    </span>
                   </div>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="grid grid-cols-2 gap-2.5">
                     <label
-                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold sm:text-sm ${
+                      className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-bold sm:text-sm ${
                         gpsChoice === "AGREED"
                           ? "border-blue-600 bg-blue-50 text-blue-900"
                           : "border-slate-300 bg-white text-slate-700"
@@ -249,7 +274,7 @@ export function HrPrivacyConsentModal({
                     </label>
 
                     <label
-                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-semibold sm:text-sm ${
+                      className={`flex cursor-pointer items-center justify-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-bold sm:text-sm ${
                         gpsChoice === "DISAGREED"
                           ? "border-amber-600 bg-amber-50 text-amber-900"
                           : "border-slate-300 bg-white text-slate-700"
@@ -269,13 +294,25 @@ export function HrPrivacyConsentModal({
                       <span className="whitespace-nowrap">동의하지 않음</span>
                     </label>
                   </div>
+                  {gpsChoice === "DISAGREED" && (
+                    <p className="mt-2 text-xs text-amber-800">
+                      위치정보 부동의를 선택해도 불이익이 없으며, 출퇴근 시각은 담당자 수기 기록으로 처리됩니다.
+                    </p>
+                  )}
                 </div>
               )}
             </section>
-          ))}
+            );
+          })}
 
           {/* 제1~4항 및 제6항 안내 확인 체크 */}
-          <div className="rounded-lg border border-slate-300 bg-slate-50 p-3.5">
+          <div className="rounded-lg border border-slate-300 bg-slate-50 p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-900">[필수] 법정 개인정보 처리 안내 확인</span>
+              <span className="text-[11px] font-semibold text-blue-700 whitespace-nowrap">
+                {noticeChecked ? "확인함" : "미확인"}
+              </span>
+            </div>
             <label className="flex cursor-pointer items-start gap-2.5">
               <input
                 type="checkbox"
@@ -290,6 +327,34 @@ export function HrPrivacyConsentModal({
                 {form.noticeAckLabel}
               </span>
             </label>
+          </div>
+
+          {/* 항목별 선택 요약 */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs">
+            <span className="whitespace-nowrap text-slate-700">
+              안내 확인(필수):{" "}
+              <strong className={noticeChecked ? "text-blue-700" : "text-slate-400"}>
+                {noticeChecked ? "확인함" : "미확인"}
+              </strong>
+            </span>
+            <span className="whitespace-nowrap text-slate-700">
+              GPS 위치정보(선택):{" "}
+              <strong
+                className={
+                  gpsChoice === "AGREED"
+                    ? "text-blue-700"
+                    : gpsChoice === "DISAGREED"
+                    ? "text-amber-700"
+                    : "text-slate-400"
+                }
+              >
+                {gpsChoice === "AGREED"
+                  ? "동의함"
+                  : gpsChoice === "DISAGREED"
+                  ? "동의하지 않음"
+                  : "미선택"}
+              </strong>
+            </span>
           </div>
 
           {/* 작성자 메타 정보 */}
@@ -360,7 +425,13 @@ export function HrPrivacyConsentModal({
             ) : (
               <>
                 <Fingerprint className="h-4 w-4" />
-                <span>지문·Face ID 서명 제출</span>
+                <span>
+                  {gpsChoice === "AGREED"
+                    ? "지문·Face ID 서명 (GPS 동의)"
+                    : gpsChoice === "DISAGREED"
+                    ? "지문·Face ID 서명 (GPS 부동의)"
+                    : "지문·Face ID 서명 제출"}
+                </span>
               </>
             )}
           </button>

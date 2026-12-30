@@ -72,8 +72,8 @@ function getConsentBadgeMeta(status?: string): {
   label: string;
   tone: "accent" | "alert" | "neutral";
 } {
-  if (status === "AGREED") return { label: "동의", tone: "accent" };
-  if (status === "DISAGREED") return { label: "부동의", tone: "alert" };
+  if (status === "AGREED") return { label: "안내확인 · GPS동의", tone: "accent" };
+  if (status === "DISAGREED") return { label: "안내확인 · GPS부동의", tone: "alert" };
   return { label: "미응답", tone: "neutral" };
 }
 

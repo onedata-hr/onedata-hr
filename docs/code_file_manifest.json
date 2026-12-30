@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "dafb3fcaa51479ec",
+  "specFingerprint": "cb26e03046496761",
   "summary": {
     "totalErpFiles": 88,
-    "totalLines": 53323,
-    "totalKB": 1949.8,
+    "totalLines": 53398,
+    "totalKB": 1953.1,
     "godFileCount": 7,
     "largeStaticDataCount": 0,
     "highCouplingHubCount": 8,
@@ -19,15 +19,15 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 8,
-      "totalLines": 1409,
-      "totalKB": 43.1
+      "totalLines": 1413,
+      "totalKB": 43.2
     },
     {
       "key": "L2_UI_SHARED",
       "label": "공통 UI 컴포넌트 계층",
       "fileCount": 6,
-      "totalLines": 1532,
-      "totalKB": 49.5
+      "totalLines": 1603,
+      "totalKB": 52.6
     },
     {
       "key": "L3_UI_TABS",
@@ -1370,8 +1370,8 @@
     {
       "path": "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
       "lines": 2051,
-      "sizeBytes": 81955,
-      "sizeKB": 80,
+      "sizeBytes": 81993,
+      "sizeKB": 80.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ORG_DIRECTORY",
@@ -2018,9 +2018,9 @@
     },
     {
       "path": "src/app/hr/components/shared/HrPrivacyConsentModal.tsx",
-      "lines": 372,
-      "sizeBytes": 14021,
-      "sizeKB": 13.7,
+      "lines": 443,
+      "sizeBytes": 17249,
+      "sizeKB": 16.8,
       "layer": "L2_UI_SHARED",
       "layerLabel": "공통 UI 컴포넌트 계층",
       "menuId": "HR_CONSENT",
@@ -2182,9 +2182,9 @@
     },
     {
       "path": "src/app/hr/page.tsx",
-      "lines": 785,
-      "sizeBytes": 29222,
-      "sizeKB": 28.5,
+      "lines": 789,
+      "sizeBytes": 29306,
+      "sizeKB": 28.6,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "HR_SHELL",

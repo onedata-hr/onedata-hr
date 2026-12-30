@@ -461,13 +461,17 @@ export default function HrStandalonePage() {
 
       {bootstrapData ? (
         <HrPrivacyConsentModal
-          open={!bootstrapData.myPrivacyConsent && !bootstrapData.impersonator}
+          open={
+            surfaceMode === "MOBILE" &&
+            !bootstrapData.myPrivacyConsent &&
+            !bootstrapData.impersonator
+          }
           employeeName={bootstrapData.user.name}
           departmentName={bootstrapData.myCard?.departmentName || ""}
           hasBiometricCredential={Boolean(bootstrapData.myCard?.hasBiometricCredential)}
           onCompleted={(record) => {
             showToast(
-              `동의서 서명 완료 (${record.gpsConsentStatus === "AGREED" ? "동의" : "부동의"} · ${record.biometricAuthCode})`
+              `동의서 서명 완료 (${record.gpsConsentStatus === "AGREED" ? "GPS 동의" : "GPS 부동의"} · ${record.biometricAuthCode})`
             );
             loadBootstrap();
           }}
