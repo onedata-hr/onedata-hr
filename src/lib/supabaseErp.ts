@@ -24,10 +24,10 @@ export function getErpPool(): Pool {
     globalForErpPool.erpPool = new Pool({
       connectionString: cleanConnStr,
       ssl: { rejectUnauthorized: false },
-      max: 10,
-      idleTimeoutMillis: 60000,
+      max: 5,
+      idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 10000,
-      keepAlive: true,
+      allowExitOnIdle: true,
     });
   }
   return globalForErpPool.erpPool;

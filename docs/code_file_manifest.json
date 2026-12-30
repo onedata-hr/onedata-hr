@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "1ea378f06e7674b0",
+  "specFingerprint": "41ae0343c811df5c",
   "summary": {
     "totalErpFiles": 88,
     "totalLines": 53402,
@@ -3111,7 +3111,7 @@
     {
       "path": "src/lib/supabaseErp.ts",
       "lines": 35,
-      "sizeBytes": 1100,
+      "sizeBytes": 1105,
       "sizeKB": 1.1,
       "layer": "L8_DOMAIN_LIBS",
       "layerLabel": "공통 도메인·보안·연동 라이브러리 계층",
