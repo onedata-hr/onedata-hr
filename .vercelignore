@@ -1,0 +1,6 @@
+CI
+CI/**
+scratch
+.env*
+node_modules
+.next
