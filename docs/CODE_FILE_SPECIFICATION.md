@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `17076de4486c3330`
-- **총 구성 코드 파일**: **85개** (52,231줄, 1,909.2 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `fa7641ba2c71dd33`
+- **총 구성 코드 파일**: **85개** (52,232줄, 1,909.2 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/onedata-hr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(1개)은 부록 B에 분리 명시한다.
 
@@ -23,9 +23,9 @@
 | `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/hr/components/* | 9 | 6,003 | 225 | L435 |
 | `L6_API_ROUTES` | 백엔드 API 라우트 계층 | src/app/api/hr/** | 23 | 13,000 | 448.5 | L511 |
 | `L7_LINKED_ROUTES` | 독립 HR 웹앱 라우트 계층 | src/app/hr/** · public/hr-* | 0 | 0 | 0 | L699 |
-| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* | 17 | 6,963 | 261.8 | L703 |
+| `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* | 17 | 6,964 | 261.8 | L703 |
 | `L9_DB_RPA_SCRIPTS` | 명세 스크립트 계층 | scripts/*.cjs | 3 | 2,163 | 87.4 | L843 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **85** | **52,231** | **1,909.2** | **L157** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **85** | **52,232** | **1,909.2** | **L157** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -87,7 +87,7 @@
 | 4 | `src/lib/hrStandaloneDomain.ts` | `L8_DOMAIN_LIBS` | 28 | 841L / 26.5KB | Haversine GPS 거리 계산, 공인IP 패턴 매칭, 출퇴근 인증 판정, 근로시간·연차 차감일수 산출, 4대보험·원천세 급여 계산 및 계약서 변수 치환을 수행하는 순수 도메인 모듈 |
 | 5 | `src/lib/hrStandaloneSession.ts` | `L8_DOMAIN_LIBS` | 24 | 192L / 5.9KB | 독립 인사·근태 웹앱 전용 HMAC-SHA256 세션 토큰(dragonrpa_hr_session) 서명·검증, 쿠키 헤더 생성 및 클라이언트 공인IP 추출을 제공하는 보안 모듈 |
 | 6 | `src/lib/supabaseErp.ts` | `L8_DOMAIN_LIBS` | 23 | 35L / 1.1KB | DB 연결 관리 모듈. 환경변수 기반 Supabase 서비스 롤 클라이언트와 PostgreSQL 커넥션 풀(pg Pool) 싱글턴을 제공한다. |
-| 7 | `src/lib/hrStandaloneSchema.ts` | `L8_DOMAIN_LIBS` | 22 | 1124L / 66.6KB | 기존 erp_* 테이블과 분리된 hr_sa_* 14개 PostgreSQL 테이블·인덱스 멱등 생성 및 부서·스케줄·근무지·테스트 계정·근태·공지·계약·급여 초기 시드를 초기화하는 서버 모듈 |
+| 7 | `src/lib/hrStandaloneSchema.ts` | `L8_DOMAIN_LIBS` | 22 | 1125L / 66.6KB | 기존 erp_* 테이블과 분리된 hr_sa_* 14개 PostgreSQL 테이블·인덱스 멱등 생성 및 부서·스케줄·근무지·테스트 계정·근태·공지·계약·급여 초기 시드를 초기화하는 서버 모듈 |
 | 8 | `src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx` | `L3_UI_TABS` | 17 | 1693L / 63.8KB | PC 근태 대시보드·대장 메뉴 뷰. 월별 출근·조퇴·퇴근 고밀도 그리드 조회, 확인필요 건 인라인 정상 확정, 수기 기록 보정, 엑셀 내보내기 및 대차 검증식을 제공한다. |
 
 ### 2.3 라우트 셸 코드 스플리팅 점검 (`EAGER_ROUTE_IMPORT`: 0개, `next/dynamic` 지연 로딩: 0개)
@@ -785,7 +785,7 @@
 - **핵심 기능 명세**: Haversine GPS 거리 계산, 공인IP 패턴 매칭, 출퇴근 인증 판정, 근로시간·연차 차감일수 산출, 4대보험·원천세 급여 계산 및 계약서 변수 치환을 수행하는 순수 도메인 모듈
 
 #### 4.7.11 `src/lib/hrStandaloneSchema.ts`
-- **규모 / 계층 / 메뉴ID**: 1124줄 (66.6 KB) / `L8_DOMAIN_LIBS` / `HR_SHARED` / 대칭·연관 쌍: 없음
+- **규모 / 계층 / 메뉴ID**: 1125줄 (66.6 KB) / `L8_DOMAIN_LIBS` / `HR_SHARED` / 대칭·연관 쌍: 없음
 - **주요 Export 심볼**: `HR_WORKPLACE_ROOT_CODE`, `syncWorkLocationDepartments`, `ensureHrStandaloneSchema`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrContractTemplates.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/piiCrypto.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 22`)**: `src/app/api/hr/approval-lines/route.ts`, `src/app/api/hr/attendance/route.ts`, `src/app/api/hr/auth/change-password/route.ts`, `src/app/api/hr/auth/login/route.ts`, `src/app/api/hr/auth/logout/route.ts`, `src/app/api/hr/auth/session/route.ts`, `src/app/api/hr/auth/switch/route.ts`, `src/app/api/hr/board/route.ts`, `src/app/api/hr/bootstrap/route.ts`, `src/app/api/hr/contracts/route.ts`, `src/app/api/hr/leave-promotions/route.ts`, `src/app/api/hr/leaves/route.ts`, `src/app/api/hr/movements/route.ts`, `src/app/api/hr/organization/route.ts`, `src/app/api/hr/payroll/route.ts`, `src/app/api/hr/permissions/route.ts`, `src/app/api/hr/regulations/route.ts`, `src/app/api/hr/requests/route.ts`, `src/app/api/hr/rooms/route.ts`, `src/app/api/hr/schedules/route.ts`, `src/app/api/hr/settings/route.ts`, `src/app/api/hr/webauthn/route.ts`

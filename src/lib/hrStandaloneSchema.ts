@@ -119,7 +119,6 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
 
-      UPDATE hr_sa_board_posts SET content = REPLACE(content, '허용 범위 외 ' || chr(53440) || chr(44033) || ' 시', '범위 밖에서 기록하면') WHERE content LIKE '%허용 범위 외 ' || chr(53440) || chr(44033) || '%';
       ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS wifi_ssids TEXT NOT NULL DEFAULT '';
       ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS wifi_note VARCHAR(255) NOT NULL DEFAULT '';
       ALTER TABLE hr_sa_work_locations ADD COLUMN IF NOT EXISTS open_time VARCHAR(10) NOT NULL DEFAULT '09:00';
@@ -542,6 +541,8 @@ async function initSchemaAndSeedInternal(): Promise<void> {
         author_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+
+      UPDATE hr_sa_board_posts SET content = REPLACE(content, '허용 범위 외 ' || chr(53440) || chr(44033) || ' 시', '범위 밖에서 기록하면') WHERE content LIKE '%허용 범위 외 ' || chr(53440) || chr(44033) || '%';
 
       CREATE TABLE IF NOT EXISTS hr_sa_board_reads (
         post_id INTEGER NOT NULL REFERENCES hr_sa_board_posts(id) ON DELETE CASCADE,
