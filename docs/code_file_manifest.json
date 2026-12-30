@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "cb26e03046496761",
+  "specFingerprint": "1ea378f06e7674b0",
   "summary": {
     "totalErpFiles": 88,
-    "totalLines": 53398,
-    "totalKB": 1953.1,
+    "totalLines": 53402,
+    "totalKB": 1953.3,
     "godFileCount": 7,
     "largeStaticDataCount": 0,
     "highCouplingHubCount": 8,
@@ -19,8 +19,8 @@
       "key": "L1_SHELL_SECURITY",
       "label": "진입 셸 및 보안 가드 계층",
       "fileCount": 8,
-      "totalLines": 1413,
-      "totalKB": 43.2
+      "totalLines": 1417,
+      "totalKB": 43.4
     },
     {
       "key": "L2_UI_SHARED",
@@ -2182,9 +2182,9 @@
     },
     {
       "path": "src/app/hr/page.tsx",
-      "lines": 789,
-      "sizeBytes": 29306,
-      "sizeKB": 28.6,
+      "lines": 793,
+      "sizeBytes": 29547,
+      "sizeKB": 28.9,
       "layer": "L1_SHELL_SECURITY",
       "layerLabel": "진입 셸 및 보안 가드 계층",
       "menuId": "HR_SHELL",

@@ -19,6 +19,9 @@ import { HrChangePasswordModal } from "./components/shared/HrChangePasswordModal
 import { HrAccountSwitchModal } from "./components/shared/HrAccountSwitchModal";
 import { HrPrivacyConsentModal } from "./components/shared/HrPrivacyConsentModal";
 
+// 추후 관리자 지시 시 true로 전환하여 모바일 첫 로그인 개인정보수집동의서 자동 표출 활성화
+const ENABLE_FIRST_LOGIN_PRIVACY_CONSENT_MODAL = false;
+
 const ViewLoadingFallback = () => (
   <div className="p-6 text-sm text-[var(--hr-muted)]">
     불러오는 중
@@ -462,6 +465,7 @@ export default function HrStandalonePage() {
       {bootstrapData ? (
         <HrPrivacyConsentModal
           open={
+            ENABLE_FIRST_LOGIN_PRIVACY_CONSENT_MODAL &&
             surfaceMode === "MOBILE" &&
             !bootstrapData.myPrivacyConsent &&
             !bootstrapData.impersonator
