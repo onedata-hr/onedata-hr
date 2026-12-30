@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "fa7641ba2c71dd33",
+  "specFingerprint": "0423a0fff8581285",
   "summary": {
     "totalErpFiles": 85,
     "totalLines": 52232,
@@ -12,7 +12,7 @@
     "eagerRouteImportCount": 0,
     "orphanCandidateCount": 0,
     "publicDocsCount": 0,
-    "nonErpExcludedCount": 1
+    "nonErpExcludedCount": 2
   },
   "layerStats": [
     {
@@ -3082,6 +3082,12 @@
   ],
   "publicDocs": [],
   "nonErpExcludedFiles": [
+    {
+      "path": "scripts/vercel-autopurge.cjs",
+      "lines": 116,
+      "sizeKB": 4.3,
+      "domain": "Vercel 배포 슬롯 정리 스크립트"
+    },
     {
       "path": "src/app/page.tsx",
       "lines": 6,
