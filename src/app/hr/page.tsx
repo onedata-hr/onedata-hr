@@ -17,6 +17,7 @@ import { hrApiFetch } from "@/lib/hrClientApi";
 import { HrErrorModal } from "./components/shared/HrSharedUi";
 import { HrChangePasswordModal } from "./components/shared/HrChangePasswordModal";
 import { HrAccountSwitchModal } from "./components/shared/HrAccountSwitchModal";
+import { HrPrivacyConsentModal } from "./components/shared/HrPrivacyConsentModal";
 
 const ViewLoadingFallback = () => (
   <div className="p-6 text-sm text-[var(--hr-muted)]">
@@ -457,6 +458,22 @@ export default function HrStandalonePage() {
         onError={setErrorMessage}
         onNotify={showToast}
       />
+
+      {bootstrapData ? (
+        <HrPrivacyConsentModal
+          open={!bootstrapData.myPrivacyConsent && !bootstrapData.impersonator}
+          employeeName={bootstrapData.user.name}
+          departmentName={bootstrapData.myCard?.departmentName || ""}
+          hasBiometricCredential={Boolean(bootstrapData.myCard?.hasBiometricCredential)}
+          onCompleted={(record) => {
+            showToast(
+              `동의서 서명 완료 (${record.gpsConsentStatus === "AGREED" ? "동의" : "부동의"} · ${record.biometricAuthCode})`
+            );
+            loadBootstrap();
+          }}
+          onLogout={handleLogout}
+        />
+      ) : null}
 
       {bootstrapData ? (
         <HrAccountSwitchModal

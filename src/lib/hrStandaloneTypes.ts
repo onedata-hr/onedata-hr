@@ -383,6 +383,21 @@ export interface HrEmploymentPolicy {
   note: string;
 }
 
+export type HrPrivacyConsentStatus = "AGREED" | "DISAGREED" | "PENDING";
+
+export interface HrPrivacyConsentRecord {
+  id: number;
+  employeeId: number;
+  formCode: string;
+  consentVersion: string;
+  noticeAcknowledged: boolean;
+  gpsConsentStatus: "AGREED" | "DISAGREED";
+  biometricAuthCode: string;
+  biometricMethod: string;
+  deviceLabel: string;
+  respondedAt: string;
+}
+
 export interface HrEmployeePublic {
   id: number;
   companyId: number | null;
@@ -422,6 +437,10 @@ export interface HrEmployeePublic {
   officeExt: string;
   hireDate: string;
   todayStatus: string;
+  privacyConsentStatus?: HrPrivacyConsentStatus;
+  privacyConsentVersion?: string;
+  privacyConsentAuthCode?: string;
+  privacyConsentAt?: string | null;
 }
 
 export interface HrEmployeeCard extends HrEmployeePublic {
@@ -935,6 +954,8 @@ export interface HrBootstrapPayload {
   canSwitchAccount?: boolean;
   impersonator?: { id: number; name: string } | null;
   myCard: HrEmployeeCard;
+  activeConsentVersion?: string;
+  myPrivacyConsent?: HrPrivacyConsentRecord | null;
   todayAttendance: HrAttendanceRecord | null;
   myWeeklyMinutes: number;
   substituteLeaveStatus?: HrSubstituteLeaveStatus;

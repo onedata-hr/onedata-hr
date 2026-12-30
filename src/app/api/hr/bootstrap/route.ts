@@ -13,10 +13,16 @@ import {
 } from "@/lib/hrStandaloneDomain";
 import { computeSubstituteLeaveStatus } from "@/lib/hrWeeklyApprovalService";
 import {
+  ACTIVE_PRIVACY_CONSENT_FORM_CODE,
+  ACTIVE_PRIVACY_CONSENT_VERSION,
+} from "@/lib/hrPrivacyConsentForm";
+import {
   HR_PERMISSION_MENU_ITEMS,
   type HrApprovalRequest,
   type HrApprovalStatus,
   type HrAttendanceRecord,
+  type HrPrivacyConsentRecord,
+  type HrPrivacyConsentStatus,
   type HrBoardCategory,
   type HrBoardPost,
   type HrBoardReaderItem,
@@ -198,6 +204,7 @@ export async function GET(req: Request) {
       permGroupRes,
       permMenuRes,
       bioCredRes,
+      consentRes,
       deptRes,
       policyRes,
       schRes,
@@ -218,6 +225,26 @@ export async function GET(req: Request) {
       ),
       pool.query<{ employee_id: number; device_label: string }>(
         `SELECT employee_id, device_label FROM hr_sa_webauthn_credentials`
+      ),
+      pool.query<{
+        id: number;
+        employee_id: number;
+        form_code: string;
+        consent_version: string;
+        notice_acknowledged: boolean;
+        gps_consent_status: string;
+        biometric_auth_code: string;
+        biometric_method: string;
+        device_label: string;
+        responded_at: Date;
+      }>(
+        `SELECT DISTINCT ON (employee_id)
+           id, employee_id, form_code, consent_version, notice_acknowledged,
+           gps_consent_status, biometric_auth_code, biometric_method, device_label, responded_at
+         FROM hr_sa_privacy_consents
+         WHERE form_code = $1 AND consent_version = $2
+         ORDER BY employee_id ASC, responded_at DESC, id DESC`,
+        [ACTIVE_PRIVACY_CONSENT_FORM_CODE, ACTIVE_PRIVACY_CONSENT_VERSION]
       ),
       pool.query(
         `SELECT d.*, COALESCE(l.name, '') AS leader_name
@@ -723,6 +750,25 @@ export async function GET(req: Request) {
       bioDeviceByEmpId.set(Number(b.employee_id), String(b.device_label || "등록 단말"));
     }
 
+    const consentByEmpId = new Map<number, HrPrivacyConsentRecord>();
+    for (const c of consentRes.rows) {
+      consentByEmpId.set(Number(c.employee_id), {
+        id: Number(c.id),
+        employeeId: Number(c.employee_id),
+        formCode: String(c.form_code || ACTIVE_PRIVACY_CONSENT_FORM_CODE),
+        consentVersion: String(c.consent_version || ACTIVE_PRIVACY_CONSENT_VERSION),
+        noticeAcknowledged: Boolean(c.notice_acknowledged),
+        gpsConsentStatus:
+          String(c.gps_consent_status || "").toUpperCase() === "DISAGREED"
+            ? "DISAGREED"
+            : "AGREED",
+        biometricAuthCode: String(c.biometric_auth_code || ""),
+        biometricMethod: String(c.biometric_method || "WEBAUTHN_AUTH"),
+        deviceLabel: String(c.device_label || ""),
+        respondedAt: toIsoStringRequired(c.responded_at),
+      });
+    }
+
     const compNameById = new Map<number, string>();
     for (const c of compRes.rows) {
       compNameById.set(Number(c.id), String(c.name || ""));
@@ -1075,6 +1121,12 @@ export async function GET(req: Request) {
         officeExt: String(r.office_ext || ""),
         hireDate: String(r.hire_date || ""),
         todayStatus: resolveTodayStatus(id),
+        privacyConsentStatus: (consentByEmpId.get(id)?.gpsConsentStatus ||
+          "PENDING") as HrPrivacyConsentStatus,
+        privacyConsentVersion:
+          consentByEmpId.get(id)?.consentVersion || ACTIVE_PRIVACY_CONSENT_VERSION,
+        privacyConsentAuthCode: consentByEmpId.get(id)?.biometricAuthCode || "",
+        privacyConsentAt: consentByEmpId.get(id)?.respondedAt || null,
       };
     };
 
@@ -1488,6 +1540,8 @@ export async function GET(req: Request) {
             }
           : null,
       myCard,
+      activeConsentVersion: ACTIVE_PRIVACY_CONSENT_VERSION,
+      myPrivacyConsent: consentByEmpId.get(user.id) || null,
       todayAttendance,
       myWeeklyMinutes,
       substituteLeaveStatus,

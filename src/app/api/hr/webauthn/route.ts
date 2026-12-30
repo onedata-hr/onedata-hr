@@ -231,6 +231,8 @@ export async function POST(req: Request) {
       const prevLabel = String(me.registered_device_label || "");
       const actionType = prevUid ? "CHANGE" : "REGISTER";
 
+      const biometricToken = crypto.randomUUID();
+
       const client = await pool.connect();
       try {
         await client.query("BEGIN");
@@ -259,8 +261,10 @@ export async function POST(req: Request) {
           [me.id, actionType, prevUid, prevLabel, deviceUid, deviceLabel, credential.id, clientIp]
         );
         await client.query(
-          `DELETE FROM hr_sa_webauthn_challenges WHERE id = $1`,
-          [ch.id]
+          `UPDATE hr_sa_webauthn_challenges
+           SET token = $2, verified_at = NOW(), expires_at = NOW() + INTERVAL '2 minutes'
+           WHERE id = $1`,
+          [ch.id, biometricToken]
         );
         await client.query("COMMIT");
       } catch (err) {
@@ -275,6 +279,7 @@ export async function POST(req: Request) {
         deviceLabel,
         deviceUid,
         actionType,
+        biometricToken,
       });
     }
 

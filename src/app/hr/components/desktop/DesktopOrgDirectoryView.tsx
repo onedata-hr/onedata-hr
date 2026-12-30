@@ -55,6 +55,28 @@ function buildDepartmentTree(departments: HrDepartment[]): DeptTreeNode[] {
   return roots;
 }
 
+function formatConsentKst(iso: string | null | undefined): string {
+  if (!iso) return "-";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "-";
+  const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+  const y = kst.getUTCFullYear();
+  const m = String(kst.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(kst.getUTCDate()).padStart(2, "0");
+  const hh = String(kst.getUTCHours()).padStart(2, "0");
+  const mm = String(kst.getUTCMinutes()).padStart(2, "0");
+  return `${y}-${m}-${day} ${hh}:${mm}`;
+}
+
+function getConsentBadgeMeta(status?: string): {
+  label: string;
+  tone: "accent" | "alert" | "neutral";
+} {
+  if (status === "AGREED") return { label: "동의", tone: "accent" };
+  if (status === "DISAGREED") return { label: "부동의", tone: "alert" };
+  return { label: "미응답", tone: "neutral" };
+}
+
 export function DesktopOrgDirectoryView({
   data,
   onRefresh,
@@ -786,6 +808,10 @@ export function DesktopOrgDirectoryView({
       내선번호: e.officeExt || "-",
       이메일: e.email || "-",
       입사일: e.hireDate,
+      개인정보동의: getConsentBadgeMeta(e.privacyConsentStatus).label,
+      생체인증번호: e.privacyConsentAuthCode || "-",
+      동의일시: formatConsentKst(e.privacyConsentAt),
+      동의서버전: e.privacyConsentAt ? e.privacyConsentVersion || "v1.0" : "-",
     }));
     exportHrRowsToXlsx("전사구성원디렉토리", "구성원디렉토리", rows);
     onNotify("디렉토리 엑셀 파일이 생성되었습니다.");
@@ -1037,6 +1063,7 @@ export function DesktopOrgDirectoryView({
                     <th className="whitespace-nowrap">채용·임금</th>
                     <th className="whitespace-nowrap">적용기준</th>
                     <th className="whitespace-nowrap">상태</th>
+                    <th className="whitespace-nowrap">개인정보동의</th>
                     <th className="whitespace-nowrap">사번</th>
                   </tr>
                 </thead>
@@ -1044,7 +1071,7 @@ export function DesktopOrgDirectoryView({
                   {filteredCards.length === 0 ? (
                     <tr>
                       <td
-                        colSpan={7}
+                        colSpan={8}
                         className="text-center text-[var(--hr-ink-muted)] whitespace-nowrap"
                       >
                         내용 없음
@@ -1104,6 +1131,19 @@ export function DesktopOrgDirectoryView({
                               }
                               tone={stTone}
                             />
+                          </td>
+                          <td
+                            className="whitespace-nowrap"
+                            title={
+                              card.privacyConsentAuthCode
+                                ? `${card.privacyConsentAuthCode} (${formatConsentKst(card.privacyConsentAt)})`
+                                : "미응답"
+                            }
+                          >
+                            {(() => {
+                              const cm = getConsentBadgeMeta(card.privacyConsentStatus);
+                              return <HrBadge label={cm.label} tone={cm.tone} />;
+                            })()}
                           </td>
                           <td className="font-mono text-[var(--hr-ink-sub)] whitespace-nowrap">
                             {card.employeeNo}
@@ -1667,18 +1707,21 @@ export function DesktopOrgDirectoryView({
                   <th>부서</th>
                   <th>직급</th>
                   <th>직책</th>
-                  <th>금일근태</th>
-                  <th>휴대전화</th>
-                  <th>내선번호</th>
-                  <th>이메일</th>
-                  <th>입사일</th>
+                  <th className="whitespace-nowrap">금일근태</th>
+                  <th className="whitespace-nowrap">개인정보동의</th>
+                  <th className="whitespace-nowrap">생체인증번호</th>
+                  <th className="whitespace-nowrap">동의일시</th>
+                  <th className="whitespace-nowrap">휴대전화</th>
+                  <th className="whitespace-nowrap">내선번호</th>
+                  <th className="whitespace-nowrap">이메일</th>
+                  <th className="whitespace-nowrap">입사일</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredDirectory.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={10}
+                      colSpan={13}
                       className="text-center text-[var(--hr-ink-muted)]"
                     >
                       내용 없음
@@ -1707,6 +1750,18 @@ export function DesktopOrgDirectoryView({
                         <td>{emp.dutyName}</td>
                         <td>
                           <HrBadge label={emp.todayStatus} tone={tone} />
+                        </td>
+                        <td className="whitespace-nowrap">
+                          {(() => {
+                            const cm = getConsentBadgeMeta(emp.privacyConsentStatus);
+                            return <HrBadge label={cm.label} tone={cm.tone} />;
+                          })()}
+                        </td>
+                        <td className="font-mono text-xs text-[var(--hr-ink-sub)] whitespace-nowrap">
+                          {emp.privacyConsentAuthCode || "-"}
+                        </td>
+                        <td className="font-mono text-xs text-[var(--hr-ink-sub)] whitespace-nowrap">
+                          {formatConsentKst(emp.privacyConsentAt)}
                         </td>
                         <td className="font-mono">{emp.phone || "-"}</td>
                         <td className="font-mono">{emp.officeExt || "-"}</td>

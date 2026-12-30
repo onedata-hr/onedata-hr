@@ -112,7 +112,12 @@ export async function checkDeviceBiometricAvailable(): Promise<{
 
 export async function registerHrBiometricDevice(
   mode: "REGISTER" | "CHANGE" = "REGISTER"
-): Promise<{ deviceLabel: string; deviceUid: string; actionType: string }> {
+): Promise<{
+  deviceLabel: string;
+  deviceUid: string;
+  actionType: string;
+  biometricToken?: string;
+}> {
   if (!isWebAuthnSupported()) {
     throw new Error("현재 기기 또는 브라우저에서 생체인증을 지원하지 않습니다.");
   }
@@ -190,6 +195,7 @@ export async function registerHrBiometricDevice(
     deviceLabel: string;
     deviceUid: string;
     actionType: string;
+    biometricToken?: string;
   }>("/api/hr/webauthn", {
     method: "POST",
     body: JSON.stringify({
@@ -204,6 +210,7 @@ export async function registerHrBiometricDevice(
     deviceLabel: verRes.deviceLabel,
     deviceUid: verRes.deviceUid || deviceUid,
     actionType: verRes.actionType || mode,
+    biometricToken: verRes.biometricToken,
   };
 }
 

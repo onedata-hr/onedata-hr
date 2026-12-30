@@ -714,6 +714,36 @@ async function initSchemaAndSeedInternal(): Promise<void> {
       CREATE INDEX IF NOT EXISTS idx_hr_sa_board_cat ON hr_sa_board_posts(board_category, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_hr_sa_room_date ON hr_sa_room_bookings(room_id, booking_date);
 
+      CREATE TABLE IF NOT EXISTS hr_sa_consent_forms (
+        id SERIAL PRIMARY KEY,
+        form_code VARCHAR(40) NOT NULL DEFAULT 'PRIVACY_CONSENT',
+        version VARCHAR(20) NOT NULL,
+        title VARCHAR(200) NOT NULL,
+        content_json TEXT NOT NULL DEFAULT '{}',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        UNIQUE (form_code, version)
+      );
+
+      CREATE TABLE IF NOT EXISTS hr_sa_privacy_consents (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_sa_employees(id) ON DELETE CASCADE,
+        form_code VARCHAR(40) NOT NULL DEFAULT 'PRIVACY_CONSENT',
+        consent_version VARCHAR(20) NOT NULL DEFAULT 'v1.0',
+        notice_acknowledged BOOLEAN NOT NULL DEFAULT TRUE,
+        gps_consent_status VARCHAR(20) NOT NULL DEFAULT 'AGREED',
+        biometric_auth_code VARCHAR(64) NOT NULL UNIQUE,
+        biometric_method VARCHAR(30) NOT NULL DEFAULT 'WEBAUTHN_AUTH',
+        webauthn_credential_id TEXT NOT NULL DEFAULT '',
+        device_uid VARCHAR(80) NOT NULL DEFAULT '',
+        device_label VARCHAR(120) NOT NULL DEFAULT '',
+        client_ip VARCHAR(80) NOT NULL DEFAULT '',
+        responded_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_hr_sa_privacy_consents_emp
+        ON hr_sa_privacy_consents(employee_id, consent_version, responded_at DESC);
+
       ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS employment_type VARCHAR(30) NOT NULL DEFAULT 'REGULAR';
       ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS wage_type VARCHAR(30) NOT NULL DEFAULT 'MONTHLY';
       ALTER TABLE hr_sa_employees ADD COLUMN IF NOT EXISTS work_location_id INTEGER REFERENCES hr_sa_work_locations(id) ON DELETE SET NULL;

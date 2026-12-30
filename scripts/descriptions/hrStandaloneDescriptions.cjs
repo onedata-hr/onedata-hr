@@ -567,6 +567,27 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "휴일근무 조직 팀장 전용 주간 근태 승인 화면. 주간(월~일) 일별 출퇴근 현황, 근로일수, 휴일근무, 5일 초과 대체휴무 발생 집계 및 단건·일괄 승인 처리를 제공한다.",
   },
+  "src/lib/hrPrivacyConsentForm.ts": {
+    layer: "L8_DOMAIN_LIBS",
+    menuId: "HR_CONSENT",
+    counterpart: "src/app/hr/components/shared/HrPrivacyConsentModal.tsx",
+    description:
+      "개인정보 처리 안내 및 선택 동의서 양식 정의 모듈. 버전 코드, 1~6항 본문·표 구조 및 선택·확인 항목 상수를 관리한다.",
+  },
+  "src/app/api/hr/consents/route.ts": {
+    layer: "L6_API_ROUTES",
+    menuId: "HR_CONSENT",
+    counterpart: "src/app/hr/components/shared/HrPrivacyConsentModal.tsx",
+    description:
+      "개인정보 수집·이용 동의서 API 라우트. 활성 양식 조회, WebAuthn 생체인증 토큰 검증, 고유인증번호 발급 및 동의·부동의 이력 저장을 처리한다.",
+  },
+  "src/app/hr/components/shared/HrPrivacyConsentModal.tsx": {
+    layer: "L2_UI_SHARED",
+    menuId: "HR_CONSENT",
+    counterpart: "src/app/api/hr/consents/route.ts",
+    description:
+      "첫 로그인 개인정보 처리 안내 및 선택 동의서 모달. 1~6항 전문 표출, 위치정보 동의·부동의 선택 및 지문·Face ID 생체인증 서명 제출을 처리한다.",
+  },
 
   // =========================================================================
   // L9_DB_RPA_SCRIPTS — 명세 사전 추가 파일
