@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>근로계약서 주말근무·대체휴일 조항 검토 보고서</title>
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --ink-muted: #64748b;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --accent-border: #bfdbfe;
+      --ok-bg: #ecfdf5;
+      --ok-ink: #065f46;
+      --ok-border: #a7f3d0;
+      --warn-bg: #fffbeb;
+      --warn-ink: #92400e;
+      --warn-border: #fde68a;
+      --danger-bg: #fef2f2;
+      --danger-ink: #991b1b;
+      --danger-border: #fecaca;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 20px 64px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard", "Malgun Gothic", "Apple SD Gothic Neo", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .doc-header {
+      padding: 28px 36px 24px;
+      border-bottom: 2px solid var(--ink);
+      background: var(--surface);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .doc-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+
+    .doc-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .doc-meta {
+      text-align: right;
+      font-size: 12px;
+      color: var(--ink-muted);
+      line-height: 1.7;
+      white-space: nowrap;
+    }
+
+    .doc-meta strong {
+      color: var(--ink-secondary);
+    }
+
+    .content {
+      padding: 28px 36px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .summary-box {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      padding: 16px 20px;
+    }
+
+    .summary-box h2 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .summary-box p {
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    section h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-num {
+      display: inline-block;
+      min-width: 22px;
+      height: 22px;
+      line-height: 22px;
+      text-align: center;
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 3px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--surface);
+    }
+
+    thead th {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+      color: var(--ink-secondary);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .col-nowrap {
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      border-color: var(--ok-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn-ink);
+      border-color: var(--warn-border);
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger-ink);
+      border-color: var(--danger-border);
+    }
+
+    .badge-neutral {
+      background: var(--surface-subtle);
+      color: var(--ink-muted);
+      border-color: var(--border);
+    }
+
+    .clause-quote {
+      margin: 4px 0 0;
+      padding: 8px 10px;
+      background: var(--bg);
+      border-left: 3px solid var(--border);
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .clause-proposed {
+      margin: 4px 0 0;
+      padding: 8px 10px;
+      background: var(--ok-bg);
+      border-left: 3px solid var(--ok-ink);
+      font-size: 12.5px;
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    .highlight-add {
+      background: #dcfce7;
+      color: #14532d;
+      font-weight: 700;
+      padding: 0 2px;
+    }
+
+    .issue-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .issue-card {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px 18px;
+      background: var(--surface);
+    }
+
+    .issue-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .issue-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-secondary);
+      font-size: 13px;
+    }
+
+    .issue-card li + li {
+      margin-top: 6px;
+    }
+
+    .legal-note {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid #d97706;
+      border-radius: 4px;
+      padding: 14px 18px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .legal-note strong {
+      color: var(--warn-ink);
+    }
+
+    .decision-table td.check-col {
+      width: 110px;
+      text-align: center;
+      white-space: nowrap;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .doc-footer {
+      padding: 16px 36px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .print-btn {
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .print-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    @media (max-width: 760px) {
+      .doc-header, .content, .doc-footer {
+        padding-left: 18px;
+        padding-right: 18px;
+      }
+      .issue-grid {
+        grid-template-columns: 1fr;
+      }
+      .doc-meta {
+        text-align: left;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .container {
+        border: none;
+        max-width: 100%;
+      }
+      .print-btn {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="doc-header">
+      <div>
+        <div class="doc-kicker">인사·노무 내부 검토 자료</div>
+        <h1 class="doc-title">근로계약서 주말근무·대체휴일 조항 검토 보고서</h1>
+      </div>
+      <div class="doc-meta">
+        <div><strong>작성일:</strong> 2026-12-24</div>
+        <div><strong>검토 대상:</strong> HR 공식 근로계약서 5종 (DB 등록 양식)</div>
+        <div><strong>수신:</strong> 인사담당자 검토용</div>
+      </div>
+    </header>
+
+    <main class="content">
+      <div class="summary-box">
+        <h2>검토 결론 요약</h2>
+        <p>
+          매장 정규직·파트타임 근로계약서에는 <strong>주말(토·일) 포함 주 5일 스케줄 근무 및 평일 주휴일 지정(화요일 또는 첫 번째 비번일)</strong> 구조가 이미 반영되어 있습니다.
+          다만, <strong>① 변경 근로계약서·파트타임 양식의 주휴일 사전 대체 문구 누락</strong>과 <strong>② 관공서 공휴일(빨간날) 근무 시 평일 휴일대체 근거 부재</strong>가 확인되어, 인사담당자 검토 후 양식 일괄 보완 여부를 판단할 필요가 있습니다.
+        </p>
+      </div>
+
+      <section>
+        <h2><span class="sec-num">1</span>계약서 양식별 반영 현황 비교</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>양식 코드</th>
+                <th>계약서 명칭</th>
+                <th>주말 근무 · 평일 휴무</th>
+                <th>주휴일 사전 대체</th>
+                <th>관공서 공휴일 대체</th>
+                <th>비고</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-nowrap"><code>STORE_REGULAR</code></td>
+                <td class="col-nowrap"><strong>매장 정규직(수습)</strong></td>
+                <td class="col-nowrap"><span class="badge badge-ok">반영</span></td>
+                <td class="col-nowrap"><span class="badge badge-ok">반영</span></td>
+                <td class="col-nowrap"><span class="badge badge-danger">미반영</span></td>
+                <td>제6조 ③에 공휴일 근무 시 수당 지급만 명시</td>
+              </tr>
+              <tr>
+                <td class="col-nowrap"><code>AMENDMENT</code></td>
+                <td class="col-nowrap"><strong>변경 근로계약서</strong></td>
+                <td class="col-nowrap"><span class="badge badge-warn">부분 반영</span></td>
+                <td class="col-nowrap"><span class="badge badge-danger">누락</span></td>
+                <td class="col-nowrap"><span class="badge badge-danger">미반영</span></td>
+                <td>"토·일 포함 주 5일" 및 주휴일 사전 대체 문구 누락</td>
+              </tr>
+              <tr>
+                <td class="col-nowrap"><code>PART_TIME</code></td>
+                <td class="col-nowrap"><strong>파트타임(단시간)</strong></td>
+                <td class="col-nowrap"><span class="badge badge-ok">반영</span></td>
+                <td class="col-nowrap"><span class="badge badge-danger">누락</span></td>
+                <td class="col-nowrap"><span class="badge badge-danger">미반영</span></td>
+                <td>일요일 근무 시 다음 주 첫 비번일 주휴일 지정만 명시</td>
+              </tr>
+              <tr>
+                <td class="col-nowrap"><code>HQ_REGULAR</code></td>
+                <td class="col-nowrap"><strong>본사 정규직</strong></td>
+                <td class="col-nowrap"><span class="badge badge-neutral">해당 없음</span></td>
+                <td class="col-nowrap"><span class="badge badge-ok">반영</span></td>
+                <td class="col-nowrap"><span class="badge badge-warn">일반 문구</span></td>
+                <td>제4조 4항에 근로자 동의 하 휴일대체 일반 조항 존재</td>
+              </tr>
+              <tr>
+                <td class="col-nowrap"><code>DAILY</code></td>
+                <td class="col-nowrap"><strong>일용근로계약서</strong></td>
+                <td class="col-nowrap"><span class="badge badge-neutral">해당 없음</span></td>
+                <td class="col-nowrap"><span class="badge badge-neutral">해당 없음</span></td>
+                <td class="col-nowrap"><span class="badge badge-neutral">해당 없음</span></td>
+                <td>일용직 특성상 근로기준법 요건 충족 시 주휴일 부여</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">2</span>현행 조항 원문 vs 보완 권고안 비교</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 170px;">양식 / 조항</th>
+                <th style="width: 41%;">현행 계약서 문구</th>
+                <th style="width: 42%;">보완 권고안</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-nowrap">
+                  <strong>매장 정규직(수습)</strong><br />
+                  <code>STORE_REGULAR</code><br />
+                  제4조 ① · 제6조 ②③
+                </td>
+                <td>
+                  <div class="clause-quote">
+                    <strong>[제4조 ①]</strong> 근무요일: {{근무요일}} (토요일·일요일 포함 주 5일 근무, 구체적인 근무요일은 별도 월 근무표에 따름)<br /><br />
+                    <strong>[제6조 ②]</strong> 주휴일은 화요일로 하되, 월별 근무표에 따라 변경될 수 있으며 변경 시 해당 주의 첫 번째 비번일로 한다. 주휴일은 업무사정에 따라 근로자의 동의로 사전에 다른 요일로 대체될 수 있다.<br /><br />
+                    <strong>[제6조 ③]</strong> 근로자의 날과 관공서 공휴일 규정상의 휴일은 유급휴일로 한다. 유급휴일 근무 시에는 휴일근무수당을 산정하여 지급하기로 한다.
+                  </div>
+                </td>
+                <td>
+                  <div class="clause-proposed">
+                    <strong>[제4조 ①, 제6조 ②]</strong> 현행 유지<br /><br />
+                    <strong>[제6조 ③ 보완안]</strong> 근로자의 날과 관공서 공휴일 규정상의 휴일은 유급휴일로 한다. <span class="highlight-add">단, 관공서 공휴일(대체공휴일 포함)은 매장 운영 특성상 근로자대표와의 서면합의에 따라 사전에 특정 근로일로 휴일대체할 수 있으며</span>, 휴일대체 없이 유급휴일에 근무한 경우에는 휴일근무수당을 산정하여 지급한다. <span class="highlight-add">(근로자의 날은 법령상 휴일대체 제외)</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-nowrap">
+                  <strong>변경 근로계약서</strong><br />
+                  <code>AMENDMENT</code><br />
+                  제3조 ① · 제5조 ②③
+                </td>
+                <td>
+                  <div class="clause-quote">
+                    <strong>[제3조 ①]</strong> 근무요일: {{근무요일}} (구체적인 근무요일은 별도 월 근무표에 따름)<br /><br />
+                    <strong>[제5조 ②]</strong> 주휴일은 화요일 또는 월별 근무표상 해당 주의 첫 번째 비번일로 한다.<br /><br />
+                    <strong>[제5조 ③]</strong> 근로자의 날과 관공서 공휴일은 유급휴일로 한다.
+                  </div>
+                </td>
+                <td>
+                  <div class="clause-proposed">
+                    <strong>[제3조 ① 보완안]</strong> 근무요일: {{근무요일}} (<span class="highlight-add">토요일·일요일 포함 주 5일 근무,</span> 구체적인 근무요일은 별도 월 근무표에 따름)<br /><br />
+                    <strong>[제5조 ② 보완안]</strong> 주휴일은 화요일 또는 월별 근무표상 해당 주의 첫 번째 비번일로 한다. <span class="highlight-add">주휴일은 업무사정에 따라 근로자의 동의로 사전에 다른 요일로 대체될 수 있다.</span><br /><br />
+                    <strong>[제5조 ③ 보완안]</strong> 근로자의 날과 관공서 공휴일은 유급휴일로 한다. <span class="highlight-add">관공서 공휴일은 근로자대표와의 서면합의에 따라 특정 근로일로 휴일대체할 수 있다.</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-nowrap">
+                  <strong>파트타임(단시간)</strong><br />
+                  <code>PART_TIME</code><br />
+                  제4조 ④ · 제6조 ①②
+                </td>
+                <td>
+                  <div class="clause-quote">
+                    <strong>[제4조 ④]</strong> 일요일이 근무일인 경우 주휴일은 다음 주 첫 번째 비번일로 함에 동의한다.<br /><br />
+                    <strong>[제6조 ①]</strong> 주휴일은 1주(수요일~화요일)간 소정근로시간 15시간 이상 및 소정근로일 만근 시 유급휴일로 부여한다.<br />
+                    <strong>[제6조 ②]</strong> 근로자의 날과 관공서 공휴일은 관계법령에 따라 적용한다.
+                  </div>
+                </td>
+                <td>
+                  <div class="clause-proposed">
+                    <strong>[제4조 ④ 보완안]</strong> 일요일이 근무일인 경우 주휴일은 해당 주 또는 다음 주 첫 번째 비번일로 함에 동의하며, <span class="highlight-add">업무사정에 따라 근로자 동의로 사전에 다른 평일로 대체할 수 있다.</span><br /><br />
+                    <strong>[제6조 ② 보완안]</strong> 근로자의 날과 관공서 공휴일은 관계법령에 따라 적용하며, <span class="highlight-add">관공서 공휴일은 근로자대표와의 서면합의에 따라 특정 근로일로 휴일대체할 수 있다.</span>
+                  </div>
+                </td>
+              </tr>
+              <tr>
+                <td class="col-nowrap">
+                  <strong>본사 정규직</strong><br />
+                  <code>HQ_REGULAR</code><br />
+                  제4조 4항
+                </td>
+                <td>
+                  <div class="clause-quote">
+                    <strong>[제4조 4항]</strong> 회사의 사정에 의해 근무일 이외의 근무를 실시할 시 근로자의 동의 하에 통상의 근로일을 합의로 특정하여 휴일로 대체할 수 있다.
+                  </div>
+                </td>
+                <td>
+                  <div class="clause-proposed">
+                    현행 유지 (본사 사무직 특성상 주말 고정 영업 대상 아님).<br />
+                    필요 시 공휴일 대체가 발생하는 본사 인력도 근로자대표 서면합의 대상에 포함 여부만 확인.
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">3</span>노무·법적 쟁점 및 실무 유의사항</h2>
+        <div class="issue-grid">
+          <div class="issue-card">
+            <h3>
+              <span>주말(토·일) 근무 + 평일 휴무</span>
+              <span class="badge badge-ok">적법·현행 유효</span>
+            </h3>
+            <ul>
+              <li>근로기준법상 주휴일은 반드시 일요일일 필요가 없으며, 1주 중 특정 요일(화요일 또는 스케줄상 비번일)로 지정할 수 있습니다.</li>
+              <li>따라서 매장 직원이 토·일에 출근하고 평일에 쉬는 것은 <strong>휴일근로가 아닌 통상근로</strong>로 처리되며, 별도의 1.5배 가산수당이 발생하지 않습니다.</li>
+              <li>다만, <strong>근무표(월 스케줄)를 사전에 고지</strong>하고 주휴일 변경 시 <strong>사전 동의(최소 24시간 전)</strong>를 받는 절차가 필요합니다.</li>
+            </ul>
+          </div>
+
+          <div class="issue-card">
+            <h3>
+              <span>관공서 공휴일(빨간날) 근무 + 평일 대체</span>
+              <span class="badge badge-danger">별도 서면합의 필수</span>
+            </h3>
+            <ul>
+              <li>상시근로자 5인 이상 사업장은 관공서 공휴일 및 대체공휴일이 <strong>법정 유급휴일</strong>입니다(근로기준법 제55조 제2항).</li>
+              <li>개별 근로계약서 조항만으로는 공휴일 휴일대체 효력이 인정되지 않으며, 반드시 <strong>근로자대표와의 서면합의</strong>가 별도로 구비되어야 합니다.</li>
+              <li><strong>5월 1일(근로자의 날)</strong>은 특별법상 유급휴일로 휴일대체가 불가하며, 근무 시 휴일근로 가산수당(또는 보상휴가 1.5배)을 부여해야 합니다.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="legal-note" style="margin-top: 16px;">
+          <strong>인사 실무 체크포인트:</strong>
+          현재 매장 정규직 계약서 제6조 ③은 공휴일 근무 시 "휴일근무수당 지급"만 명시하고 있습니다. 실제로 매장에서 공휴일(삼일절·어린이날·추석 등)에 영업하고 평일에 대체휴무를 부여하고 있다면, <strong>① 근로계약서 조항 보완</strong>과 함께 <strong>② 사업장별 근로자대표 공휴일 대체 서면합의서 작성</strong>을 병행해야 임금체불·가산수당 분쟁 리스크를 차단할 수 있습니다.
+        </div>
+      </section>
+
+      <section>
+        <h2><span class="sec-num">4</span>인사담당자 확인 및 의사결정 항목</h2>
+        <div class="table-wrap">
+          <table class="decision-table">
+            <thead>
+              <tr>
+                <th style="width: 56px; text-align: center;">번호</th>
+                <th>검토 및 결정 사항</th>
+                <th style="width: 110px; text-align: center;">판단</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="text-align: center; font-weight: 700;">1</td>
+                <td><code>AMENDMENT</code>(변경 계약서)·<code>PART_TIME</code>(파트타임) 양식에 주말 포함 근무 및 주휴일 사전 대체 문구를 <code>STORE_REGULAR</code> 수준으로 통일 반영할지 여부</td>
+                <td class="check-col">[ ] 반영 / [ ] 보류</td>
+              </tr>
+              <tr>
+                <td style="text-align: center; font-weight: 700;">2</td>
+                <td>매장 공휴일(빨간날) 운영 정책 확정: <strong>평일 휴일대체</strong>로 운영할지, 현행 계약서대로 <strong>휴일근로수당(1.5배) 지급</strong>으로 운영할지 결정</td>
+                <td class="check-col">[ ] 대체 / [ ] 수당</td>
+              </tr>
+              <tr>
+                <td style="text-align: center; font-weight: 700;">3</td>
+                <td>공휴일 휴일대체 적용 시, 사업장별 <strong>근로자대표 서면합의서</strong> 구비 여부 확인 및 신규 작성 필요 여부</td>
+                <td class="check-col">[ ] 구비 / [ ] 작성</td>
+              </tr>
+              <tr>
+                <td style="text-align: center; font-weight: 700;">4</td>
+                <td>양식 개정 확정 시 기존 재직자 대상 변경 계약서 재교부(또는 부속합의서) 진행 범위 결정</td>
+                <td class="check-col">[ ] 전체 / [ ] 신규만</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer class="doc-footer">
+      <span>근거 파일: src/lib/hrContractTemplates.ts · DB: hr_sa_contract_templates</span>
+      <button type="button" class="print-btn" onclick="window.print()">인쇄 / PDF 저장</button>
+    </footer>
+  </div>
+</body>
+</html>

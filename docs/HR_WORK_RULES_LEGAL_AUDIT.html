@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>취업규칙 현행 근로기준법 상충 및 사내 규정 충돌 검토 보고서</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-sub: #f7f8fa;
+      --ink: #111827;
+      --ink-sub: #374151;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --border-strong: #111827;
+      --accent: #1d4ed8;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --warn: #92400e;
+      --warn-bg: #fffbeb;
+      --ok: #166534;
+      --ok-bg: #f0fdf4;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 28px 20px 60px;
+      background: #eef0f3;
+      color: var(--ink);
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .sheet {
+      max-width: 1120px;
+      margin: 0 auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 36px 40px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--border-strong);
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .print-btn {
+      padding: 8px 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--ink);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      padding: 12px 14px;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .kpi-val.danger { color: var(--danger); }
+    .kpi-val.warn { color: var(--warn); }
+    .kpi-val.accent { color: var(--accent); }
+
+    .notice-box {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--danger);
+      background: var(--danger-bg);
+      padding: 12px 14px;
+      margin-bottom: 26px;
+      font-size: 12.5px;
+    }
+
+    h2 {
+      margin: 28px 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .section-count {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      vertical-align: top;
+      text-align: left;
+      word-break: keep-all;
+    }
+
+    th {
+      background: var(--bg-sub);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .nowrap { white-space: nowrap; }
+    .center { text-align: center; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+
+    .badge-danger {
+      color: var(--danger);
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .badge-warn {
+      color: var(--warn);
+      border-color: var(--warn);
+      background: var(--warn-bg);
+    }
+
+    .badge-ok {
+      color: var(--ok);
+      border-color: var(--ok);
+      background: var(--ok-bg);
+    }
+
+    .old-text {
+      background: var(--danger-bg);
+    }
+
+    .new-text {
+      background: var(--ok-bg);
+    }
+
+    .law-ref {
+      font-size: 11.5px;
+      color: var(--ink-sub);
+      margin-top: 4px;
+    }
+
+    .sub-table {
+      margin-top: 8px;
+      margin-bottom: 8px;
+    }
+
+    .checklist {
+      border: 1px solid var(--border);
+      padding: 14px 18px;
+      background: var(--bg-sub);
+    }
+
+    .checklist ol {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .checklist li {
+      margin-bottom: 6px;
+    }
+
+    .footer {
+      margin-top: 28px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    @media print {
+      @page { size: A4 landscape; margin: 12mm; }
+      body { background: #ffffff; padding: 0; }
+      .sheet { border: 0; padding: 0; max-width: none; }
+      .no-print { display: none !important; }
+      tr { break-inside: avoid; }
+    }
+
+    @media (max-width: 768px) {
+      .sheet { padding: 18px 14px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet">
+    <div class="top-bar">
+      <div>
+        <h1>취업규칙 현행 근로기준법 상충 및 사내 규정 충돌 검토 보고서</h1>
+        <div class="meta">
+          검토 대상: (주)원데이타 취업규칙(2024.11.25) · (주)베이글리스트 취업규칙(2023.06.10) · (주)라크루뜨 취업규칙(2024.11.25) · 경조·출산 지원 기준<br />
+          검토 기준일: 2026-12-23 (2025.02.23 시행 육아지원 3법 및 현행 근로기준법·남녀고용평등법 기준)
+        </div>
+      </div>
+      <button type="button" class="print-btn no-print" onclick="window.print()">인쇄 / PDF 저장</button>
+    </div>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">검토 대상 규정</div>
+        <div class="kpi-val accent">4종 (655행)</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">법령 직접 상충 (즉시 개정)</div>
+        <div class="kpi-val danger">8건</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">조문 오류 · 사내 충돌 (정비 권고)</div>
+        <div class="kpi-val warn">6건</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">총 조치 대상</div>
+        <div class="kpi-val">14건</div>
+      </div>
+    </div>
+
+    <div class="notice-box">
+      <strong>법적 효력 유의사항 (근로기준법 제97조):</strong> 취업규칙에서 정한 기준에 미달하는 근로조건은 무효이며, 법령에 미달하는 취업규칙 조항은 그 부분에 한하여 <strong>자동 무효</strong>가 되고 현행 법령 기준이 직접 적용됩니다. 또한 사내 규정 간 조건 축소(예: 결혼휴가 5일 → 3일)는 근로기준법 제94조의 <strong>취업규칙 불이익 변경</strong>에 해당하므로 근로자 과반수 동의가 필요합니다.
+    </div>
+
+    <h2>
+      <span>1. 현행 법령 직접 상충 항목 (즉시 개정 필수)</span>
+      <span class="section-count">총 8건</span>
+    </h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="center nowrap">번호</th>
+          <th class="nowrap">대상 회사 · 조항</th>
+          <th class="nowrap">구분</th>
+          <th>현행 취업규칙 내용 (문제점)</th>
+          <th>현행 법령 기준 및 개정 방향</th>
+          <th class="nowrap">근거 법령</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center nowrap"><strong>1</strong></td>
+          <td class="nowrap">
+            <strong>베이글리스트</strong> 제36조<br />
+            <strong>라크루뜨·원데이타</strong> 제31조 ① 2호
+          </td>
+          <td class="nowrap"><span class="badge badge-danger">법령 미달</span></td>
+          <td class="old-text">
+            배우자 출산휴가 <strong>유급 10일</strong>, <strong>1회</strong> 분할 사용, 출산일로부터 <strong>90일</strong> 이내 신청.<br />
+            (라크루뜨·원데이타는 별도 조항 없이 경조사 휴가 제31조에 10일만 기재)
+          </td>
+          <td class="new-text">
+            배우자 출산휴가 <strong>유급 20일</strong>로 확대, 출산일로부터 <strong>120일 이내</strong> 사용, <strong>3회 분할(총 4회)</strong> 사용 허용으로 개정.<br />
+            (사내 경조·출산 지원 기준표의 20일 기준과 일치화)
+          </td>
+          <td class="nowrap">
+            남녀고용평등법 제18조의2<br />
+            <span class="law-ref">2025.02.23 시행</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>2</strong></td>
+          <td class="nowrap"><strong>3사 공통</strong> 제34조</td>
+          <td class="nowrap"><span class="badge badge-danger">법령 미달</span></td>
+          <td class="old-text">
+            난임치료휴가 연간 <strong>3일 이내</strong>, 최초 <strong>1일 유급</strong>. 사업주 비밀유지의무 규정 누락.
+          </td>
+          <td class="new-text">
+            연간 <strong>6일 이내</strong>, 최초 <strong>2일 유급</strong>으로 상향하고, 난임치료휴가 신청·사용 사실에 대한 <strong>사업주 비밀유지의무</strong> 조항 신설.
+          </td>
+          <td class="nowrap">
+            남녀고용평등법 제18조의3<br />
+            <span class="law-ref">2025.02.23 시행</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>3</strong></td>
+          <td class="nowrap"><strong>3사 공통</strong> 제35조 ①·④</td>
+          <td class="nowrap"><span class="badge badge-danger">법령 미달</span></td>
+          <td class="old-text">
+            ① 출산전후휴가 90일(다태아 120일)만 규정하여 <strong>미숙아 출산 100일 누락</strong>.<br />
+            ④ 임신 11주 이내 유산·사산 휴가를 <strong>5일</strong>로 규정.
+          </td>
+          <td class="new-text">
+            ① <strong>미숙아 출산 시 100일</strong>(출산 후 45일 이상) 조항 추가.<br />
+            ④ 임신 <strong>15주 이내(11주 이내 포함) 10일</strong>로 상향 통합(16~21주 30일, 22~27주 60일, 28주 이상 90일 유지).
+          </td>
+          <td class="nowrap">
+            근로기준법 제74조 ①<br />
+            시행령 제43조<br />
+            <span class="law-ref">2025.02.23 시행</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>4</strong></td>
+          <td class="nowrap"><strong>3사 공통</strong> 제35조 ⑦</td>
+          <td class="nowrap"><span class="badge badge-danger">법령 미달</span></td>
+          <td class="old-text">
+            임신기 근로시간 단축(1일 2시간) 대상을 <strong>임신 후 12주 이내 또는 36주 이후</strong>로 제한.
+          </td>
+          <td class="new-text">
+            <strong>임신 후 12주 이내 또는 32주 이후</strong>로 확대 개정(고위험 임신부 전 기간 단축 허용 기준 반영).
+          </td>
+          <td class="nowrap">
+            근로기준법 제74조 ⑦<br />
+            <span class="law-ref">2025.02.23 시행</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>5</strong></td>
+          <td class="nowrap">
+            <strong>3사 공통</strong> 제14조 4호 · 제39조 ①<br />
+            <strong>베이글리스트</strong> 제37조
+          </td>
+          <td class="nowrap"><span class="badge badge-danger">법령 미달</span></td>
+          <td class="old-text">
+            육아휴직 기간 <strong>1년 이내</strong>, 분할 사용 <strong>1회 한정(총 2회)</strong>.<br />
+            베이글리스트는 <strong>임신 중인 여성 사원</strong>의 육아휴직 대상 누락.
+          </td>
+          <td class="new-text">
+            <strong>임신 중인 여성 사원</strong> 대상 포함 명시.<br />
+            요건 충족 시(부모 각 3개월 이상 사용 등) <strong>최대 1년 6개월</strong> 연장 및 <strong>3회 분할(총 4회 사용, 임신 중 사용 횟수 제외)</strong>로 개정.
+          </td>
+          <td class="nowrap">
+            남녀고용평등법 제19조<br />
+            제19조의4<br />
+            <span class="law-ref">2025.02.23 시행</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>6</strong></td>
+          <td class="nowrap">
+            <strong>베이글리스트</strong> 제37조의2 · 제39조 ②<br />
+            <strong>라크루뜨·원데이타</strong> 제37조 · 제39조 ②
+          </td>
+          <td class="nowrap"><span class="badge badge-danger">법령 미달</span></td>
+          <td class="old-text">
+            육아기 근로시간 단축 대상 <strong>만 8세(초2) 이하</strong>, 최소 분할 단위 <strong>3개월 이상</strong>, 육아휴직 미사용 기간 1배 가산.<br />
+            <strong>라크루뜨·원데이타 제37조 ①</strong>은 계속근로기간 <strong>1년 미만</strong> 및 <strong>배우자 육아휴직 중</strong> 거부 사유가 잔존.
+          </td>
+          <td class="new-text">
+            대상 자녀 <strong>만 12세(초등학교 6학년) 이하</strong>로 확대, 육아휴직 미사용 기간 <strong>2배 가산(최대 3년)</strong>, 최소 분할 단위 <strong>1개월 이상</strong>.<br />
+            거부 요건은 <strong>계속근로기간 6개월 미만</strong>으로 축소하고 배우자 육아휴직 중 거부 사유 삭제.
+          </td>
+          <td class="nowrap">
+            남녀고용평등법 제19조의2<br />
+            제19조의4 · 시행령 제15조의2<br />
+            <span class="law-ref">2025.02.23 시행</span>
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>7</strong></td>
+          <td class="nowrap">
+            <strong>3사 공통</strong> 제15조 ③ 1호<br />
+            <strong>라크루뜨·원데이타</strong> 제14조 5호
+          </td>
+          <td class="nowrap"><span class="badge badge-danger">법령 미달</span></td>
+          <td class="old-text">
+            제15조 ③ 1호: 가족돌봄휴직 거부 요건을 계속근로기간 <strong>1년 미만</strong>으로 규정.<br />
+            제14조 5호: 가족 범위에 <strong>조부모·손자녀 누락</strong>(부모·배우자·배우자의 부모·자녀만 기재).
+          </td>
+          <td class="new-text">
+            가족돌봄휴직 거부 요건을 계속근로기간 <strong>6개월 미만</strong>으로 개정하고, 제14조 5호 가족 범위에 <strong>조부모·손자녀</strong>를 추가.
+          </td>
+          <td class="nowrap">
+            남녀고용평등법 제22조의2<br />
+            시행령 제16조의3
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>8</strong></td>
+          <td class="nowrap"><strong>3사 공통</strong> 제49조 ①</td>
+          <td class="nowrap"><span class="badge badge-danger">효력 무효 위험</span></td>
+          <td class="old-text">
+            해고 통지 방법으로 <strong>"서면 또는 보편적으로 사용하는 전자적 통신방법(문자메세지, 이메일 등)"</strong> 허용.
+          </td>
+          <td class="new-text">
+            해고 사유와 해고 시기를 기재한 <strong>서면 통지</strong> 원칙으로 개정(문자메시지 해고 통지는 대법원 판례상 부당해고 무효 위험이 매우 높음).
+          </td>
+          <td class="nowrap">
+            근로기준법 제27조
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>
+      <span>2. 조문 오류 · 사내 규정 및 근로계약서 간 충돌 항목 (정비 권고)</span>
+      <span class="section-count">총 6건</span>
+    </h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th class="center nowrap">번호</th>
+          <th class="nowrap">대상 · 조항</th>
+          <th class="nowrap">유형</th>
+          <th>현재 내용 및 충돌 현황</th>
+          <th>정비 권고 사항</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center nowrap"><strong>1</strong></td>
+          <td class="nowrap"><strong>3사 공통</strong><br />제42조 ③</td>
+          <td class="nowrap"><span class="badge badge-warn">조문 오기</span></td>
+          <td>
+            "통상임금에 산입하는 임금의 범위는 <strong>기본금 및 휴일, 연장, 야간수당 등</strong>으로 하되, 시간급 통상임금은 월 통상임금을 나누어 계산한다."<br />
+            - <code>기본금</code> 오타 및 법정 초과근로수당(휴일·연장·야간수당)을 통상임금 산입 항목으로 잘못 기재(이중 가산 오해 소지).<br />
+            - 월 소정근로시간(209시간 등) 분모 기준 누락.
+          </td>
+          <td>
+            "통상임금은 <strong>기본급과 정기적·일률적으로 소정근로 대가로 지급되는 수당</strong>으로 하며, 시간급 통상임금은 월 통상임금을 <strong>월 소정근로시간(209시간)</strong>으로 나누어 계산한다."로 정정.
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>2</strong></td>
+          <td class="nowrap"><strong>3사 공통</strong><br />제3조</td>
+          <td class="nowrap"><span class="badge badge-warn">적용 공백</span></td>
+          <td>
+            "이 규칙에서 사원이라 함은 무기계약 사원과 기간제 사원을 말하며, <strong>단시간사원은 제외한다</strong>."<br />
+            - 베이글리스트·라크루뜨 매장에 파트타임(단시간) 근로자가 다수 재직 중이나 별도 단시간 취업규칙 부재.
+          </td>
+          <td>
+            단시간근로자 별도 규칙을 제정하거나, 제3조에 <strong>"단시간사원의 근로조건은 통상근로자의 소정근로시간에 비례하여 적용한다"</strong>는 준용 조항 추가.
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>3</strong></td>
+          <td class="nowrap"><strong>3사 공통</strong><br />제28조 ④ · 제29조 ②</td>
+          <td class="nowrap"><span class="badge badge-warn">절차 누락</span></td>
+          <td>
+            - 제29조 ② 연차 사용촉진 대상에 <strong>제28조 ②(1년 미만자 월차 최대 11일)</strong> 누락 → 미사용 연차 수당 면제 근거 불비.<br />
+            - 제28조 ④ 출근간주 기간에 임신기·육아기 근로시간 단축 및 유산·사산휴가 반영 미흡.
+          </td>
+          <td>
+            근로기준법 제61조 ②에 따른 <strong>1년 미만자 연차 사용촉진 절차(종료 3개월 전·1개월 전 촉구·통지)</strong>와 출근간주 사유 보완.
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>4</strong></td>
+          <td class="nowrap"><strong>3사 공통</strong><br />제43조 ① vs 근로계약서</td>
+          <td class="nowrap"><span class="badge badge-warn">계약서 충돌</span></td>
+          <td>
+            - 취업규칙 제43조 ①: 전월 25일~당월 24일 산정, <strong>당월 25일 지급</strong><br />
+            - 근로계약서(본사·매장·파트타임): 전월 25일~당월 24일 산정, <strong>매월 말일 지급</strong>
+          </td>
+          <td>
+            실제 급여 이체일 기준으로 <strong>취업규칙과 근로계약서의 임금지급일을 단일 기준(25일 또는 말일)으로 통일</strong>.
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>5</strong></td>
+          <td class="nowrap"><strong>3사 공통</strong><br />제31조 vs 경조·출산 기준표</td>
+          <td class="nowrap"><span class="badge badge-warn">규정 간 충돌</span></td>
+          <td>
+            취업규칙 제31조(경조사 휴가)와 별도 <code>경조·출산 지원 기준</code> PDF의 휴가 일수가 상이함.
+            <table class="sub-table">
+              <thead>
+                <tr>
+                  <th>항목</th>
+                  <th>취업규칙 제31조</th>
+                  <th>경조·출산 지원 기준표</th>
+                  <th>판정</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>본인 결혼</td>
+                  <td>5일</td>
+                  <td>3일</td>
+                  <td><span class="badge badge-danger">불이익 축소</span></td>
+                </tr>
+                <tr>
+                  <td>조부모·외조부모 사망</td>
+                  <td>3일</td>
+                  <td>1일</td>
+                  <td><span class="badge badge-danger">불이익 축소</span></td>
+                </tr>
+                <tr>
+                  <td>자녀 사망</td>
+                  <td>3일</td>
+                  <td>5일</td>
+                  <td><span class="badge badge-ok">유리 확대</span></td>
+                </tr>
+                <tr>
+                  <td>배우자 출산</td>
+                  <td>10일</td>
+                  <td>20일</td>
+                  <td><span class="badge badge-ok">법령 정합</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </td>
+          <td>
+            두 규정을 단일 기준으로 통합 정비.<br />
+            <strong>주의:</strong> 결혼(5일→3일), 조부모 사망(3일→1일)처럼 근로자에게 불리하게 축소할 경우 근로기준법 제94조에 따라 <strong>근로자 과반수 동의</strong>를 반드시 받아야 함.
+          </td>
+        </tr>
+        <tr>
+          <td class="center nowrap"><strong>6</strong></td>
+          <td class="nowrap">
+            <strong>베이글리스트</strong> 제21조 · 제41조<br />
+            <strong>(주)원데이타</strong> 부칙
+          </td>
+          <td class="nowrap"><span class="badge badge-warn">인용·시행일 오류</span></td>
+          <td>
+            - 베이글리스트 제21조 ②가 존재하지 않는 <strong>"제20조 제3항"</strong>을 인용(제20조는 1·2항만 존재). 제21조 ③도 "제1항 단서"를 오인용(단서는 제2항).<br />
+            - 베이글리스트 제15조 ③(가족돌봄 1년 미만)과 제41조 ④(6개월 미만)가 동일 규정 내 상호 모순.<br />
+            - (주)원데이타 표지는 <code>2024.11.25.</code>이나 본문 부칙에 구 시행일(<code>2019.12.01.</code>, <code>2022.11.01.</code>)이 잔존.
+          </td>
+          <td>
+            잘못된 조항 번호 인용 수정, 중복·모순 조항 통일, (주)원데이타 부칙 시행일을 실제 시행일(<code>2024.11.25.</code> 또는 개정 시행일)로 정정.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>
+      <span>3. 개정 절차 및 시스템 반영 순서</span>
+      <span class="section-count">실행 체크리스트</span>
+    </h2>
+    <div class="checklist">
+      <ol>
+        <li><strong>개정안 초안 작성 (`/hr` 규정관리 → 개정 편집):</strong> 현행 1차 조문을 복사해 2차 개정 초안을 생성하고, 좌우 분할 편집 화면에서 위 14건(법령 상충 8건 + 오류·충돌 6건)을 수정합니다.</li>
+        <li><strong>신·구 조문 대조표 출력 및 배포:</strong> 개정 편집 화면의 <code>대조표 출력</code> 또는 <code>대조표 PDF</code>로 변경 내역(신설·개정·삭제 하이라이트)을 출력하여 임직원에게 사전 공람합니다.</li>
+        <li><strong>의견청취 / 과반수 동의 절차 이행 (근로기준법 제94조):</strong>
+          법령 상향 반영(유리한 변경)은 근로자 과반수 <strong>의견청취</strong>로 가능하나, 경조휴가 축소(결혼 5일→3일 등) 등 불이익 변경이 포함되면 반드시 근로자 과반수 <strong>동의서</strong>를 징구해야 합니다.
+        </li>
+        <li><strong>고용노동부 취업규칙 변경신고 및 시스템 시행:</strong> 상시근로자 10인 이상 사업장(3사 모두 해당)은 관할 지방고용노동관서에 취업규칙 변경신고(개정안, 신구조문대조표, 의견서/동의서 첨부)를 완료한 뒤 `/hr` 규정관리에서 <code>개정 시행</code> 처리합니다.</li>
+      </ol>
+    </div>
+
+    <div class="footer">
+      <span>작성: (주)원데이타 · 베이글리스트 · 라크루뜨 서울 통합 HR 규정 검토</span>
+      <span>기준일: 2026-12-23</span>
+    </div>
+  </div>
+</body>
+</html>
