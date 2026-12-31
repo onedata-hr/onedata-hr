@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "0fb716d96c24020e",
+  "specFingerprint": "619c0074a7a1660e",
   "summary": {
     "totalErpFiles": 91,
     "totalLines": 55403,
@@ -27,7 +27,7 @@
       "label": "공통 UI 컴포넌트 계층",
       "fileCount": 7,
       "totalLines": 2090,
-      "totalKB": 71.6
+      "totalKB": 71.7
     },
     {
       "key": "L3_UI_TABS",
@@ -2174,7 +2174,7 @@
     {
       "path": "src/app/hr/components/shared/HrSharedUi.tsx",
       "lines": 415,
-      "sizeBytes": 13625,
+      "sizeBytes": 13663,
       "sizeKB": 13.3,
       "layer": "L2_UI_SHARED",
       "layerLabel": "공통 UI 컴포넌트 계층",

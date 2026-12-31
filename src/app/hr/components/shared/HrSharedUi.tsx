@@ -406,7 +406,7 @@ export function HrMobileSelect({
                 </div>
               </div>
             </div>,
-            document.body
+            document.querySelector(".hr-root") || document.body
           )
         : null}
     </>

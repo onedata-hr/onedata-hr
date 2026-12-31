@@ -4,7 +4,7 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `0fb716d96c24020e`
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `619c0074a7a1660e`
 - **총 구성 코드 파일**: **91개** (55,403줄, 2,031.1 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/onedata-hr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(2개)은 부록 B에 분리 명시한다.
@@ -18,7 +18,7 @@
 | 계층 코드 | 계층명 | 대상 경로 범위 | 파일 수 | 총 라인 수 | 총 용량(KB) | 명세 시작 라인 |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: |
 | `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/ · src/app/hr/ · src/middleware.ts | 8 | 1,425 | 43.7 | L161 |
-| `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/hr/components/shared/* | 7 | 2,090 | 71.6 | L229 |
+| `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/hr/components/shared/* | 7 | 2,090 | 71.7 | L229 |
 | `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/hr/components/desktop/* · mobile/* | 22 | 22,832 | 858.9 | L289 |
 | `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/hr/components/* | 9 | 6,202 | 232.1 | L469 |
 | `L6_API_ROUTES` | 백엔드 API 라우트 계층 | src/app/api/hr/** | 24 | 13,449 | 463.2 | L545 |
