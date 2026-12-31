@@ -73,6 +73,9 @@ export function MobileRequestTab({
   const todayYmd = data.selectedDate || getKstTodayYmd();
   const isManagerOrAdmin = data.user.roleCode !== "EMPLOYEE";
 
+  const [quickGroup, setQuickGroup] = useState<
+    "OVERTIME" | "SUBSTITUTE_LEAVE" | "ANNUAL" | "HALF" | "ETC"
+  >("OVERTIME");
   const [requestType, setRequestType] = useState<HrRequestType>("OVERTIME");
   const [title, setTitle] = useState("초과근무 신청");
   const [startDate, setStartDate] = useState(todayYmd);
@@ -782,104 +785,130 @@ const filteredRequests = useMemo(() => {
           <HrBadge label={`차감일수 ${deductDays}일`} tone="primary" />
         </div>
 
-        {/* 빈도순 1클릭 빠른 선택 */}
-        <div className="grid grid-cols-4 gap-1.5">
-          <button
-            type="button"
-            onClick={() => handleTypeChange("OVERTIME")}
-            className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
-              requestType === "OVERTIME" ? "hr-btn-primary" : ""
-            }`}
-          >
-            초과근무
-          </button>
-          <button
-            type="button"
-            disabled={!data.substituteLeaveStatus?.eligible}
-            onClick={() => handleTypeChange("SUBSTITUTE_LEAVE")}
-            className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
-              requestType === "SUBSTITUTE_LEAVE" ? "hr-btn-primary" : ""
-            }`}
-          >
-            대체휴무
-          </button>
-          <button
-            type="button"
-            onClick={() => handleTypeChange("ANNUAL")}
-            className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
-              requestType === "ANNUAL" ? "hr-btn-primary" : ""
-            }`}
-          >
-            연차
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              handleTypeChange(requestType === "HALF_AM" ? "HALF_PM" : "HALF_AM")
-            }
-            className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
-              requestType === "HALF_AM" || requestType === "HALF_PM"
-                ? "hr-btn-primary"
-                : ""
-            }`}
-          >
-            {requestType === "HALF_PM" ? "오후반차" : "반차"}
-          </button>
+        {/* 빈도순 1클릭 빠른 선택 (5대 그룹) */}
+        <div className="grid grid-cols-5 gap-1">
+          {(
+            [
+              { key: "OVERTIME", label: "초과근무", disabled: false },
+              {
+                key: "SUBSTITUTE_LEAVE",
+                label: "대체휴무",
+                disabled: !data.substituteLeaveStatus?.eligible,
+              },
+              { key: "ANNUAL", label: "연차", disabled: false },
+              { key: "HALF", label: "반차", disabled: false },
+              { key: "ETC", label: "기타", disabled: false },
+            ] as const
+          ).map((btn) => (
+            <button
+              key={btn.key}
+              type="button"
+              disabled={btn.disabled}
+              onClick={() => {
+                setQuickGroup(btn.key);
+                if (btn.key === "OVERTIME") handleTypeChange("OVERTIME");
+                else if (btn.key === "SUBSTITUTE_LEAVE")
+                  handleTypeChange("SUBSTITUTE_LEAVE");
+                else if (btn.key === "ANNUAL") handleTypeChange("ANNUAL");
+                else if (btn.key === "HALF")
+                  handleTypeChange(
+                    requestType === "HALF_PM" ? "HALF_PM" : "HALF_AM"
+                  );
+                else if (btn.key === "ETC") {
+                  const etcTypes: HrRequestType[] = [
+                    "FAMILY_EVENT",
+                    "SICK_LEAVE",
+                    "MILITARY_TRAINING",
+                    "MATERNITY_LEAVE",
+                    "GENERAL_DOC",
+                    "PARENTAL_LEAVE",
+                    "MILITARY_LOA",
+                    "SICK_LOA",
+                  ];
+                  if (!etcTypes.includes(requestType)) {
+                    handleTypeChange("FAMILY_EVENT");
+                  }
+                }
+              }}
+              className={`hr-btn h-9 px-1 text-[11px] justify-center whitespace-nowrap ${
+                quickGroup === btn.key ? "hr-btn-primary" : ""
+              }`}
+            >
+              {btn.label}
+            </button>
+          ))}
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <HrField label="신청유형" required>
-            <HrMobileSelect
-              title="신청유형 선택"
-              value={requestType}
-              onChange={(val) => handleTypeChange(val as HrRequestType)}
-              options={[
-                {
-                  value: "OVERTIME",
-                  label: HR_REQUEST_TYPE_LABELS["OVERTIME"],
-                  group: "1. 초과근무 · 대체휴무",
-                  description: "연장·야간·휴일근로 신청",
-                },
-                {
-                  value: "SUBSTITUTE_LEAVE",
-                  label: "대체휴무",
-                  group: "1. 초과근무 · 대체휴무",
-                  disabled: !data.substituteLeaveStatus?.eligible,
-                  description: !data.substituteLeaveStatus?.isWeeklyApprovalDept
-                    ? "불가 · 주간승인 조직 전용"
-                    : data.substituteLeaveStatus.eligible
-                    ? `가능 · 가용 ${data.substituteLeaveStatus.availableDays}일`
-                    : `불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일 근무`,
-                },
-                ...REQUEST_TYPE_OPTIONS.filter((opt) => opt !== "OVERTIME").map(
-                  (opt): HrMobileSelectOption => {
+          {quickGroup === "HALF" ? (
+            <HrField label="반차 구분" required>
+              <div className="grid grid-cols-2 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => handleTypeChange("HALF_AM")}
+                  className={`hr-btn h-10 text-xs justify-center whitespace-nowrap ${
+                    requestType === "HALF_AM" ? "hr-btn-primary" : ""
+                  }`}
+                >
+                  오전반차
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleTypeChange("HALF_PM")}
+                  className={`hr-btn h-10 text-xs justify-center whitespace-nowrap ${
+                    requestType === "HALF_PM" ? "hr-btn-primary" : ""
+                  }`}
+                >
+                  오후반차
+                </button>
+              </div>
+            </HrField>
+          ) : quickGroup === "ETC" ? (
+            <HrField label="기타 유형" required>
+              <HrMobileSelect
+                title="기타 신청유형 선택"
+                value={requestType}
+                onChange={(val) => handleTypeChange(val as HrRequestType)}
+                options={[
+                  ...REQUEST_TYPE_OPTIONS.filter(
+                    (opt) =>
+                      opt !== "OVERTIME" &&
+                      opt !== "ANNUAL" &&
+                      opt !== "HALF_AM" &&
+                      opt !== "HALF_PM"
+                  ).map((opt): HrMobileSelectOption => {
                     const group =
-                      opt === "ANNUAL" || opt === "HALF_AM" || opt === "HALF_PM"
-                        ? "2. 연차 · 반차"
-                        : opt === "PARENTAL_LEAVE" ||
-                          opt === "MILITARY_LOA" ||
-                          opt === "SICK_LOA"
-                        ? "4. 휴직 신청"
-                        : "3. 그 외 휴가 · 기안";
+                      opt === "PARENTAL_LEAVE" ||
+                      opt === "MILITARY_LOA" ||
+                      opt === "SICK_LOA"
+                        ? "휴직 신청"
+                        : "기타 휴가 · 기안";
                     const description =
-                      opt === "ANNUAL"
-                        ? "연차 1일 차감"
-                        : opt === "HALF_AM" || opt === "HALF_PM"
-                        ? "연차 0.5일 차감"
-                        : opt === "GENERAL_DOC"
-                        ? undefined
-                        : "연차 미차감";
+                      opt === "GENERAL_DOC" ? undefined : "연차 미차감";
                     return {
                       value: opt,
                       label: HR_REQUEST_TYPE_LABELS[opt],
                       group,
                       description,
                     };
-                  }
-                ),
-              ]}
-            />
-          </HrField>
+                  }),
+                ]}
+              />
+            </HrField>
+          ) : (
+            <HrField label="선택 유형">
+              <input
+                type="text"
+                readOnly
+                value={
+                  requestType === "SUBSTITUTE_LEAVE"
+                    ? "대체휴무"
+                    : HR_REQUEST_TYPE_LABELS[requestType]
+                }
+                className="hr-input w-full font-bold"
+              />
+            </HrField>
+          )}
 
           <HrField label="차감일수">
             <input
