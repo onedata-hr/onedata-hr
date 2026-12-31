@@ -48,6 +48,41 @@ const REQUEST_TYPE_OPTIONS: HrRequestType[] = [
 
 const TIME_REQUIRED_TYPES = new Set<HrRequestType>(["OVERTIME"]);
 
+function formatNumericHmInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
+function normalizeHmOnBlur(raw: string, fallback: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 0) return fallback;
+  let hh = 0;
+  let mm = 0;
+  if (digits.length <= 2) {
+    hh = Number(digits);
+    mm = 0;
+  } else if (digits.length === 3) {
+    hh = Number(digits.slice(0, 1));
+    mm = Number(digits.slice(1, 3));
+  } else {
+    hh = Number(digits.slice(0, 2));
+    mm = Number(digits.slice(2, 4));
+  }
+  hh = Math.min(23, Math.max(0, Number.isFinite(hh) ? hh : 0));
+  mm = Math.min(59, Math.max(0, Number.isFinite(mm) ? mm : 0));
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
+function addMinutesToHm(hm: string, addMin: number): string {
+  const norm = normalizeHmOnBlur(hm, "18:00");
+  const [h, m] = norm.split(":").map(Number);
+  const total = Math.min(23 * 60 + 59, Math.max(0, h * 60 + m + addMin));
+  const nh = Math.floor(total / 60);
+  const nm = total % 60;
+  return `${String(nh).padStart(2, "0")}:${String(nm).padStart(2, "0")}`;
+}
+
 function computeHoursFromHm(startHm: string, endHm: string): number {
   const [sh, sm] = startHm.split(":").map(Number);
   const [eh, em] = endHm.split(":").map(Number);
@@ -1008,23 +1043,50 @@ const filteredRequests = useMemo(() => {
         </div>
 
         {needsTime ? (
-          <div className="grid grid-cols-2 gap-2">
-            <HrField label="시작시각" required>
-              <input
-                type="time"
-                value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
-                className="hr-input w-full"
-              />
-            </HrField>
-            <HrField label="종료시각" required>
-              <input
-                type="time"
-                value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
-                className="hr-input w-full"
-              />
-            </HrField>
+          <div className="flex flex-col gap-2">
+            <div className="grid grid-cols-2 gap-2">
+              <HrField label="시작시각 (24시)" required>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={5}
+                  placeholder="18:00"
+                  value={startTime}
+                  onChange={(e) => setStartTime(formatNumericHmInput(e.target.value))}
+                  onBlur={() => setStartTime((v) => normalizeHmOnBlur(v, "18:00"))}
+                  className="hr-input w-full font-mono text-center"
+                />
+              </HrField>
+              <HrField label="종료시각 (24시)" required>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={5}
+                  placeholder="20:00"
+                  value={endTime}
+                  onChange={(e) => setEndTime(formatNumericHmInput(e.target.value))}
+                  onBlur={() => setEndTime((v) => normalizeHmOnBlur(v, "20:00"))}
+                  className="hr-input w-full font-mono text-center"
+                />
+              </HrField>
+            </div>
+            <div className="grid grid-cols-4 gap-1.5">
+              {[
+                { label: "+30분", min: 30 },
+                { label: "+1시간", min: 60 },
+                { label: "+2시간", min: 120 },
+                { label: "+3시간", min: 180 },
+              ].map((opt) => (
+                <button
+                  key={opt.min}
+                  type="button"
+                  onClick={() => setEndTime(addMinutesToHm(startTime, opt.min))}
+                  className="hr-btn h-8 text-[11px] justify-center whitespace-nowrap"
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
         ) : null}
 
