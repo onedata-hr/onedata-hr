@@ -4,8 +4,8 @@
 > 본 문서는 전사 시스템 개발 표준 헌장 **1.5조** 및 **카테고리 XV(15.1~15.5조)**에 따라 TypeScript AST 분석 엔진(`scripts/generate_code_file_spec.cjs`)과 기능 설명 사전(`scripts/code_file_descriptions.cjs`)으로 생성되는 단일 진실의 원천(SSOT)이다.
 
 - **대상 서비스**: `https://www.dragonrpa.co.kr/erp` (드래곤알피에이 통합 ERP & 그룹웨어 웹앱)
-- **스키마 버전 / 무결성 지문**: `v1.0.0` / `401f566505b758e6`
-- **총 구성 코드 파일**: **91개** (55,144줄, 2,020.1 KB)
+- **스키마 버전 / 무결성 지문**: `v1.0.0` / `b578e16b611ab8b2`
+- **총 구성 코드 파일**: **91개** (55,184줄, 2,021.8 KB)
 - **기계 판독 매니페스트**: [code_file_manifest.json](file:///D:/01.AntiGravity/onedata-hr/docs/code_file_manifest.json)
 - **비대상 경계**: 동일 저장소 내 공식 홈페이지·스토어·스케치 릴레이·배포 정리 파일(2개)은 부록 B에 분리 명시한다.
 
@@ -20,12 +20,12 @@
 | `L1_SHELL_SECURITY` | 진입 셸 및 보안 가드 계층 | src/app/ · src/app/hr/ · src/middleware.ts | 8 | 1,425 | 43.7 | L161 |
 | `L2_UI_SHARED` | 공통 UI 컴포넌트 계층 | src/app/hr/components/shared/* | 7 | 2,052 | 69.8 | L229 |
 | `L3_UI_TABS` | 메뉴 탭 화면 계층 | src/app/hr/components/desktop/* · mobile/* | 22 | 22,832 | 858.9 | L289 |
-| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/hr/components/* | 9 | 6,009 | 224.3 | L469 |
-| `L6_API_ROUTES` | 백엔드 API 라우트 계층 | src/app/api/hr/** | 24 | 13,421 | 461.9 | L545 |
+| `L4_UI_SUBMODULES` | 도메인 하위 패널·모달·타입 계층 | src/app/hr/components/* | 9 | 6,024 | 225 | L469 |
+| `L6_API_ROUTES` | 백엔드 API 라우트 계층 | src/app/api/hr/** | 24 | 13,446 | 462.8 | L545 |
 | `L7_LINKED_ROUTES` | 독립 HR 웹앱 라우트 계층 | src/app/hr/** · public/hr-* | 0 | 0 | 0 | L741 |
 | `L8_DOMAIN_LIBS` | 공통 도메인·보안·연동 라이브러리 계층 | src/lib/* | 18 | 7,200 | 271.8 | L745 |
 | `L9_DB_RPA_SCRIPTS` | 명세 스크립트 계층 | scripts/*.cjs | 3 | 2,205 | 89.7 | L893 |
-| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **91** | **55,144** | **2,020.1** | **L159** |
+| **합계** | **전체 9개 계층** | **`/erp` 종단 의존성 범위 전수** | **91** | **55,184** | **2,021.8** | **L159** |
 
 ### 1.2 전체 목차 및 시작 라인 색인
 
@@ -69,8 +69,8 @@
 | 3 | `src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx` | `L3_UI_TABS` | 1654 | 62.1 | 17 | 순수 계산 헬퍼(`*Helpers.ts`)·커스텀 훅(`use*.ts`)·하위 모달 분리 |
 | 4 | `src/app/api/hr/bootstrap/route.ts` | `L6_API_ROUTES` | 1583 | 60.7 | 0 | 도메인 쿼리·계산 서비스(`src/lib/`) 및 액션별 핸들러 분리 |
 | 5 | `src/app/hr/components/desktop/DesktopLeavePromotionPanel.tsx` | `L3_UI_TABS` | 1560 | 59.7 | 1 | 순수 계산 헬퍼(`*Helpers.ts`)·커스텀 훅(`use*.ts`)·하위 모달 분리 |
-| 6 | `src/app/hr/components/desktop/DesktopLeaveCalendarDashboard.tsx` | `L3_UI_TABS` | 1541 | 56.4 | 1 | 순수 계산 헬퍼(`*Helpers.ts`)·커스텀 훅(`use*.ts`)·하위 모달 분리 |
-| 7 | `src/app/api/hr/attendance/route.ts` | `L6_API_ROUTES` | 1531 | 53.4 | 0 | 도메인 쿼리·계산 서비스(`src/lib/`) 및 액션별 핸들러 분리 |
+| 6 | `src/app/api/hr/attendance/route.ts` | `L6_API_ROUTES` | 1556 | 54.3 | 0 | 도메인 쿼리·계산 서비스(`src/lib/`) 및 액션별 핸들러 분리 |
+| 7 | `src/app/hr/components/desktop/DesktopLeaveCalendarDashboard.tsx` | `L3_UI_TABS` | 1541 | 56.4 | 1 | 순수 계산 헬퍼(`*Helpers.ts`)·커스텀 훅(`use*.ts`)·하위 모달 분리 |
 
 #### 2.1.2 대용량 정적 데이터 (`LARGE_STATIC_DATA`)
 
@@ -131,7 +131,7 @@
 | `hr_sa_permission_group_menus` | 4 | `src/app/api/hr/bootstrap/route.ts`, `src/app/api/hr/permissions/route.ts`, `src/app/api/hr/regulations/route.ts`, `src/lib/hrStandaloneSchema.ts` |
 | `hr_sa_permission_groups` | 6 | `src/app/api/hr/auth/switch/route.ts`, `src/app/api/hr/bootstrap/route.ts`, `src/app/api/hr/permissions/route.ts`, `src/app/api/hr/regulations/route.ts`, `src/app/api/hr/weekly-approvals/route.ts`, `src/lib/hrStandaloneSchema.ts` |
 | `hr_sa_personnel_movements` | 2 | `src/app/api/hr/movements/route.ts`, `src/lib/hrStandaloneSchema.ts` |
-| `hr_sa_privacy_consents` | 3 | `src/app/api/hr/bootstrap/route.ts`, `src/app/api/hr/consents/route.ts`, `src/lib/hrStandaloneSchema.ts` |
+| `hr_sa_privacy_consents` | 4 | `src/app/api/hr/attendance/route.ts`, `src/app/api/hr/bootstrap/route.ts`, `src/app/api/hr/consents/route.ts`, `src/lib/hrStandaloneSchema.ts` |
 | `hr_sa_punch_attempt_logs` | 3 | `src/app/api/hr/attendance/route.ts`, `src/app/api/hr/bootstrap/route.ts`, `src/lib/hrStandaloneSchema.ts` |
 | `hr_sa_regulation_clauses` | 2 | `src/app/api/hr/regulations/route.ts`, `src/lib/hrStandaloneSchema.ts` |
 | `hr_sa_regulation_versions` | 2 | `src/app/api/hr/regulations/route.ts`, `src/lib/hrStandaloneSchema.ts` |
@@ -511,7 +511,7 @@
 - **핵심 기능 명세**: 모바일 근무지 등록·편집 섹션. 모바일 단말 GPS 좌표 반영, 대화형 지도 중심점 지정, 주소 좌표검색, 허용반경·WiFi SSID 및 와일드카드(*) 공인IP 대역 저장을 제공한다.
 
 #### 4.4.6 `src/app/hr/components/mobile/MobilePunchTab.tsx`
-- **규모 / 계층 / 메뉴ID**: 629줄 (23.5 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/api/hr/attendance/route.ts`
+- **규모 / 계층 / 메뉴ID**: 644줄 (24.2 KB) / `L4_UI_SUBMODULES` / `HR_MOBILE_PWA` / 대칭·연관 쌍: `src/app/api/hr/attendance/route.ts`
 - **주요 Export 심볼**: `MobilePunchTabProps`, `MobilePunchTab`
 - **정방향 의존 (`Out`)**: 내부 import `src/app/hr/components/shared/HrLocationMap.tsx`, `src/app/hr/components/shared/HrSharedUi.tsx`, `src/lib/hrClientApi.ts`, `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneTypes.ts`, `src/lib/hrWebAuthnClient.ts` · 호출 API `/api/hr/attendance`
 - **역방향 피참조 (`In`, `Fan-In: 1`)**: `src/app/hr/components/mobile/HrMobileAppShell.tsx`
@@ -555,11 +555,11 @@
 - **핵심 기능 명세**: GET으로 제한조건(회사·부서·팀원/팀장)에 부합하는 결재선 템플릿 및 단계별 결재자 미리보기를 조회하고, POST로 결재선 템플릿 저장·삭제를 처리하는 API 라우트
 
 #### 4.5.2 `src/app/api/hr/attendance/route.ts`
-- **규모 / 계층 / 메뉴ID**: 1531줄 (53.4 KB) / `L6_API_ROUTES` / `HR_ATTENDANCE_LEDGER` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobilePunchTab.tsx`
+- **규모 / 계층 / 메뉴ID**: 1556줄 (54.3 KB) / `L6_API_ROUTES` / `HR_ATTENDANCE_LEDGER` / 대칭·연관 쌍: `src/app/hr/components/mobile/MobilePunchTab.tsx`
 - **주요 Export 심볼**: `dynamic`, `POST`
 - **정방향 의존 (`Out`)**: 내부 import `src/lib/hrStandaloneDomain.ts`, `src/lib/hrStandaloneSchema.ts`, `src/lib/hrStandaloneSession.ts`, `src/lib/hrStandaloneTypes.ts`, `src/lib/supabaseErp.ts` · 호출 API 없음
 - **역방향 피참조 (`In`, `Fan-In: 0`)**: 없음
-- **접근 DB 테이블 / 최적화 시그널**: DB `hr_sa_attendance_logs`, `hr_sa_departments`, `hr_sa_device_change_logs`, `hr_sa_employees`, `hr_sa_employment_policies`, `hr_sa_punch_attempt_logs`, `hr_sa_work_locations`, `hr_sa_work_schedules` · 시그널 `GOD_FILE`
+- **접근 DB 테이블 / 최적화 시그널**: DB `hr_sa_attendance_logs`, `hr_sa_departments`, `hr_sa_device_change_logs`, `hr_sa_employees`, `hr_sa_employment_policies`, `hr_sa_privacy_consents`, `hr_sa_punch_attempt_logs`, `hr_sa_work_locations`, `hr_sa_work_schedules` · 시그널 `GOD_FILE`
 - **핵심 기능 명세**: POST로 GPS 반경·공인IP 검증 기반 출근·조퇴·퇴근 기록, 범위 외 사유 저장, 확인필요 건 정상 확정 및 관리자 수기 기록 보정을 처리하는 API 라우트
 
 #### 4.5.3 `src/app/api/hr/auth/change-password/route.ts`

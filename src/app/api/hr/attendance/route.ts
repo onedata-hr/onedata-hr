@@ -497,12 +497,34 @@ export async function POST(req: Request) {
         }
       }
 
+      const consentRes = await pool.query<{ gps_consent_status: string }>(
+        `SELECT gps_consent_status
+         FROM hr_sa_privacy_consents
+         WHERE employee_id = $1 AND form_code = 'PRIVACY_CONSENT'
+         ORDER BY responded_at DESC, id DESC
+         LIMIT 1`,
+        [meId]
+      );
+      const isGpsDisagreed =
+        String(consentRes.rows[0]?.gps_consent_status || "").toUpperCase() ===
+        "DISAGREED";
+
+      // GPS 미동의 직원은 위도·경도 수집·저장을 원천 차단하고 접속 IP 기준으로만 판정한다.
+      const effectiveLat = isGpsDisagreed ? null : lat;
+      const effectiveLng = isGpsDisagreed ? null : lng;
+
       const evalResult = evaluateAttendanceVerification({
-        lat,
-        lng,
+        lat: effectiveLat,
+        lng: effectiveLng,
         clientIp: effectiveClientIp,
         locations: targetLocations,
       });
+
+      const effectiveOutOfRangeReason =
+        outOfRangeReason ||
+        (isGpsDisagreed && evalResult.verifyStatus === "VERIFY_REQUIRED"
+          ? "GPS 미동의(IP 확인)"
+          : "");
 
       const todayYmd = getKstTodayYmd();
       const existingRes = await pool.query(
@@ -521,7 +543,10 @@ export async function POST(req: Request) {
           );
         }
 
-        if (evalResult.verifyStatus === "VERIFY_REQUIRED" && !outOfRangeReason) {
+        if (
+          evalResult.verifyStatus === "VERIFY_REQUIRED" &&
+          !effectiveOutOfRangeReason
+        ) {
           return NextResponse.json(
             {
               success: false,
@@ -602,14 +627,14 @@ export async function POST(req: Request) {
             me.rule.ruleSource,
             isHolidayWork,
             overtimeStatus,
-            lat,
-            lng,
+            effectiveLat,
+            effectiveLng,
             evalResult.distanceMeters,
             effectiveClientIp,
             evalResult.matchedLocationName,
             evalResult.verifyStatus,
             evalResult.verifyMethod,
-            outOfRangeReason,
+            effectiveOutOfRangeReason,
             punchNote,
             attemptedDeviceUid,
             attemptedDeviceLabel,

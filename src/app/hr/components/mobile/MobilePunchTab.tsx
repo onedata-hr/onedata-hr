@@ -138,15 +138,17 @@ export function MobilePunchTab({
     return assignedLocations;
   }, [assignedLocations, selectedLocationId, data.locations]);
 
+  const isGpsDisagreed = data.myCard?.privacyConsentStatus === "DISAGREED";
+
   const evaluation = useMemo(
     () =>
       evaluateAttendanceVerification({
-        lat: coords?.lat,
-        lng: coords?.lng,
+        lat: isGpsDisagreed ? null : coords?.lat,
+        lng: isGpsDisagreed ? null : coords?.lng,
         clientIp: data.clientIp,
         locations: targetLocationsForEval,
       }),
-    [coords, data.clientIp, targetLocationsForEval]
+    [isGpsDisagreed, coords, data.clientIp, targetLocationsForEval]
   );
 
   const today = data.todayAttendance;
@@ -170,6 +172,7 @@ export function MobilePunchTab({
   };
 
   const handleMeasureGps = () => {
+    if (isGpsDisagreed) return;
     if (typeof navigator === "undefined" || !navigator.geolocation) {
       setGpsGuideState({
         open: true,
@@ -250,7 +253,7 @@ export function MobilePunchTab({
   const handlePunch = async (punchType: "CLOCK_IN" | "CLOCK_OUT") => {
     if (submittingPunch) return;
 
-    if (needReason && !outOfRangeReason.trim()) {
+    if (!isGpsDisagreed && needReason && !outOfRangeReason.trim()) {
       onError("범위 외 사유를 입력하십시오.");
       return;
     }
@@ -267,10 +270,10 @@ export function MobilePunchTab({
             punchType,
             deviceUid,
             workLocationId: selectedLocationId,
-            lat: coords?.lat ?? null,
-            lng: coords?.lng ?? null,
-            latitude: coords?.lat ?? null,
-            longitude: coords?.lng ?? null,
+            lat: isGpsDisagreed ? null : (coords?.lat ?? null),
+            lng: isGpsDisagreed ? null : (coords?.lng ?? null),
+            latitude: isGpsDisagreed ? null : (coords?.lat ?? null),
+            longitude: isGpsDisagreed ? null : (coords?.lng ?? null),
             outOfRangeReason: outOfRangeReason.trim(),
           }),
         }
@@ -394,25 +397,37 @@ export function MobilePunchTab({
                 needReason ? "text-[var(--hr-alert)]" : "text-[var(--hr-accent)]"
               }`}
             >
-              {needReason ? "확인필요" : "정상인증"}
+              {isGpsDisagreed
+                ? needReason
+                  ? "GPS 미동의 · IP 확인필요"
+                  : "정상인증 · 사내 IP"
+                : needReason
+                ? "확인필요"
+                : "정상인증"}
             </span>
-            {coords ? (
+            {isGpsDisagreed ? (
+              <span className="text-[var(--hr-muted)] font-mono truncate">
+                IP {data.clientIp || "-"}
+              </span>
+            ) : coords ? (
               <span className="text-[var(--hr-muted)] truncate">
                 {evaluation.matchedLocationName} · {evaluation.distanceMeters ?? 0}m
               </span>
             ) : null}
           </div>
-          <button
-            type="button"
-            disabled={locating}
-            onClick={handleMeasureGps}
-            className="hr-btn h-11 px-4 whitespace-nowrap shrink-0"
-          >
-            {locating ? "확인중" : "위치 확인"}
-          </button>
+          {!isGpsDisagreed ? (
+            <button
+              type="button"
+              disabled={locating}
+              onClick={handleMeasureGps}
+              className="hr-btn h-11 px-4 whitespace-nowrap shrink-0"
+            >
+              {locating ? "확인중" : "위치 확인"}
+            </button>
+          ) : null}
         </div>
 
-        {coords ? (
+        {!isGpsDisagreed && coords ? (
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2 text-xs text-[var(--hr-muted)] font-mono">
               <span className="truncate">
@@ -444,7 +459,7 @@ export function MobilePunchTab({
           </div>
         ) : null}
 
-        {needReason ? (
+        {!isGpsDisagreed && needReason ? (
           <HrField label="범위 외 사유" required>
             <input
               type="text"

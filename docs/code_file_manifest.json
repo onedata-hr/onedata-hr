@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "401f566505b758e6",
+  "specFingerprint": "b578e16b611ab8b2",
   "summary": {
     "totalErpFiles": 91,
-    "totalLines": 55144,
-    "totalKB": 2020.1,
+    "totalLines": 55184,
+    "totalKB": 2021.8,
     "godFileCount": 7,
     "largeStaticDataCount": 0,
     "highCouplingHubCount": 8,
@@ -40,15 +40,15 @@
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 9,
-      "totalLines": 6009,
-      "totalKB": 224.3
+      "totalLines": 6024,
+      "totalKB": 225
     },
     {
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 계층",
       "fileCount": 24,
-      "totalLines": 13421,
-      "totalKB": 461.9
+      "totalLines": 13446,
+      "totalKB": 462.8
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -209,9 +209,9 @@
     },
     {
       "path": "src/app/api/hr/attendance/route.ts",
-      "lines": 1531,
-      "sizeBytes": 54682,
-      "sizeKB": 53.4,
+      "lines": 1556,
+      "sizeBytes": 55644,
+      "sizeKB": 54.3,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -236,6 +236,7 @@
         "hr_sa_device_change_logs",
         "hr_sa_employees",
         "hr_sa_employment_policies",
+        "hr_sa_privacy_consents",
         "hr_sa_punch_attempt_logs",
         "hr_sa_work_locations",
         "hr_sa_work_schedules"
@@ -1878,9 +1879,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 629,
-      "sizeBytes": 24059,
-      "sizeKB": 23.5,
+      "lines": 644,
+      "sizeBytes": 24831,
+      "sizeKB": 24.2,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
