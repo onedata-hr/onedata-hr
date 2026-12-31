@@ -11,6 +11,7 @@ import {
   formatKstTimeHm,
   formatMinutesAsHoursText,
   getKstCurrentYm,
+  getKstTodayYmd,
 } from "@/lib/hrStandaloneDomain";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
 
@@ -63,6 +64,7 @@ export function MobileRecordsTab({
   onError,
 }: MobileRecordsTabProps) {
   const activeYm = data.yearMonth || getKstCurrentYm();
+  const todayYmd = getKstTodayYmd();
   const [changingYm, setChangingYm] = useState(false);
   const [sortDesc, setSortDesc] = useState(true);
 
@@ -292,9 +294,10 @@ export function MobileRecordsTab({
             <span>달력</span>
           </span>
           <div className="flex items-center gap-2 text-[10px] font-bold whitespace-nowrap">
-            <span className="text-[var(--hr-accent)] whitespace-nowrap">정상출근</span>
+            <span className="text-[var(--hr-accent)] whitespace-nowrap">출퇴근</span>
             <span className="text-[var(--hr-alert)] whitespace-nowrap">확인필요</span>
-            <span className="text-[var(--hr-muted)] whitespace-nowrap">승인휴가</span>
+            <span className="text-amber-600 dark:text-amber-400 whitespace-nowrap">근태·휴가</span>
+            <span className="text-[var(--hr-muted)] whitespace-nowrap">휴무</span>
           </div>
         </div>
 
@@ -323,21 +326,24 @@ export function MobileRecordsTab({
               );
             }
             const log = logByDate.get(cell.ymd);
-            const leaveLabel = leaveLabelByDate.get(cell.ymd);
+            const isPastDay = cell.ymd < todayYmd;
+            const leaveLabel = isPastDay ? leaveLabelByDate.get(cell.ymd) : undefined;
             const hasVerifyReq = log?.verifyStatus === "VERIFY_REQUIRED";
             const inHm = log?.clockInAt ? formatKstTimeHm(log.clockInAt) : "";
             const outHm = log?.clockOutAt ? formatKstTimeHm(log.clockOutAt) : "";
+            const hasPunch = Boolean(inHm || outHm);
+            const isOffDay = isPastDay && !hasPunch && !leaveLabel;
 
             return (
               <div
                 key={cell.ymd}
-                className="min-h-[54px] px-0.5 py-1 border-r border-b border-[var(--hr-border)] flex flex-col items-center justify-start gap-0.5 overflow-hidden"
+                className="min-h-[60px] px-0.5 py-1 border-r border-b border-[var(--hr-border)] flex flex-col items-center justify-start gap-0.5 overflow-hidden"
               >
                 <span className="text-[11px] font-bold text-[var(--hr-ink)] leading-none whitespace-nowrap">
                   {cell.day}
                 </span>
-                {inHm || outHm ? (
-                  <div className="flex flex-col items-center leading-[1.15] font-mono text-[9px] tracking-tighter mt-0.5">
+                {hasPunch ? (
+                  <div className="flex flex-col items-center leading-[1.1] font-mono text-[9px] tracking-tighter mt-0.5">
                     <span
                       className={`whitespace-nowrap font-semibold ${
                         hasVerifyReq
@@ -351,9 +357,14 @@ export function MobileRecordsTab({
                       {outHm || "-"}
                     </span>
                   </div>
-                ) : leaveLabel ? (
-                  <span className="mt-1 text-[9px] font-semibold text-[var(--hr-muted)] truncate max-w-full">
+                ) : null}
+                {leaveLabel ? (
+                  <span className="text-[8.5px] font-bold text-amber-600 dark:text-amber-400 leading-tight truncate max-w-full">
                     {leaveLabel}
+                  </span>
+                ) : isOffDay ? (
+                  <span className="mt-1 text-[9px] font-semibold text-[var(--hr-muted)] leading-tight whitespace-nowrap">
+                    휴무
                   </span>
                 ) : null}
               </div>

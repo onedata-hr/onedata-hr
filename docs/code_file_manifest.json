@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "2810459f7cbfb498",
+  "specFingerprint": "a070ee2c375758e4",
   "summary": {
     "totalErpFiles": 91,
-    "totalLines": 55208,
-    "totalKB": 2023.1,
+    "totalLines": 55219,
+    "totalKB": 2023.7,
     "godFileCount": 7,
     "largeStaticDataCount": 0,
     "highCouplingHubCount": 8,
@@ -40,8 +40,8 @@
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 9,
-      "totalLines": 6048,
-      "totalKB": 226.3
+      "totalLines": 6059,
+      "totalKB": 226.9
     },
     {
       "key": "L6_API_ROUTES",
@@ -1911,9 +1911,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobileRecordsTab.tsx",
-      "lines": 419,
-      "sizeBytes": 15849,
-      "sizeKB": 15.5,
+      "lines": 430,
+      "sizeBytes": 16451,
+      "sizeKB": 16.1,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
