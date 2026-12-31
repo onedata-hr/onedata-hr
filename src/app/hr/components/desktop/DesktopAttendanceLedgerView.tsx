@@ -17,7 +17,6 @@ import {
   HR_VERIFY_STATUS_LABELS,
   type HrAttendanceRecord,
   type HrBootstrapPayload,
-  type HrDeviceMatchStatus,
   type HrVerifyStatus,
 } from "@/lib/hrStandaloneTypes";
 import { HrBadge, HrField } from "../shared/HrSharedUi";
@@ -92,7 +91,6 @@ export function DesktopAttendanceLedgerView({
   const [companyFilter, setCompanyFilter] = useState<string>("ALL");
   const [deptFilter, setDeptFilter] = useState<string>("ALL");
   const [verifyFilter, setVerifyFilter] = useState<"ALL" | HrVerifyStatus>("ALL");
-  const [deviceFilter, setDeviceFilter] = useState<"ALL" | HrDeviceMatchStatus>("ALL");
   const [attemptModalOpen, setAttemptModalOpen] = useState(false);
 
   // 모바일 로그인 고지문구 편집 모달 상태
@@ -204,10 +202,6 @@ export function DesktopAttendanceLedgerView({
       if (verifyFilter !== "ALL" && row.verifyStatus !== verifyFilter) {
         return false;
       }
-      if (deviceFilter !== "ALL") {
-        const st = row.deviceMatchStatus || "UNREGISTERED";
-        if (st !== deviceFilter) return false;
-      }
       if (overtimeFilter !== "ALL" && row.overtimeStatus !== overtimeFilter) {
         return false;
       }
@@ -225,7 +219,6 @@ export function DesktopAttendanceLedgerView({
     empCompanyIdMap,
     deptFilter,
     verifyFilter,
-    deviceFilter,
     overtimeFilter,
     keyword,
   ]);
@@ -565,7 +558,6 @@ export function DesktopAttendanceLedgerView({
       근무지: r.locationName || "-",
       거리m: r.distanceMeters !== null ? r.distanceMeters : "-",
       접속IP: r.clientIp || "-",
-      단말기상태: HR_DEVICE_MATCH_STATUS_LABELS[r.deviceMatchStatus || "UNREGISTERED"],
       단말기ID: r.deviceUid || "-",
       단말기명: r.deviceLabel || "-",
       인증상태: HR_VERIFY_STATUS_LABELS[r.verifyStatus],
@@ -775,22 +767,6 @@ export function DesktopAttendanceLedgerView({
               <option value="ALL">전체</option>
               <option value="VERIFIED">정상인증</option>
               <option value="VERIFY_REQUIRED">확인필요</option>
-            </select>
-          </HrField>
-
-          <HrField label="단말기">
-            <select
-              value={deviceFilter}
-              onChange={(e) =>
-                setDeviceFilter(e.target.value as "ALL" | HrDeviceMatchStatus)
-              }
-              className="hr-select w-32"
-            >
-              <option value="ALL">전체</option>
-              <option value="MATCHED">단말일치</option>
-              <option value="UNREGISTERED">미등록</option>
-              <option value="DEVICE_MISMATCH">단말불일치</option>
-              <option value="SHARED_DEVICE">타인기기</option>
             </select>
           </HrField>
 
@@ -1093,31 +1069,16 @@ export function DesktopAttendanceLedgerView({
                       {row.clientIp || "-"}
                     </td>
                     <td className="whitespace-nowrap">
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        <HrBadge
-                          label={
-                            HR_DEVICE_MATCH_STATUS_LABELS[
-                              row.deviceMatchStatus || "UNREGISTERED"
-                            ]
-                          }
-                          tone={
-                            row.deviceMatchStatus === "MATCHED"
-                              ? "accent"
-                              : row.deviceMatchStatus === "DEVICE_MISMATCH" ||
-                                row.deviceMatchStatus === "SHARED_DEVICE"
-                              ? "alert"
-                              : "neutral"
-                          }
-                        />
-                        {row.deviceUid ? (
-                          <span
-                            className="text-[11px] font-mono text-[var(--hr-ink-muted)]"
-                            title={`${row.deviceLabel || ""} (${row.deviceUid})`}
-                          >
-                            {row.deviceUid}
-                          </span>
-                        ) : null}
-                      </div>
+                      {row.deviceUid ? (
+                        <span
+                          className="text-[11px] font-mono text-[var(--hr-ink-muted)]"
+                          title={`${row.deviceLabel || ""} (${row.deviceUid})`}
+                        >
+                          {row.deviceUid}
+                        </span>
+                      ) : (
+                        <span className="text-xs text-[var(--hr-ink-muted)]">-</span>
+                      )}
                     </td>
                     <td className="whitespace-nowrap">
                       <HrBadge

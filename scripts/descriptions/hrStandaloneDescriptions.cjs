@@ -595,6 +595,20 @@ const HR_STANDALONE_DESCRIPTIONS = {
     description:
       "개인정보수집동의서 버전별 이력 조회 및 공식 A4 프린터 인쇄·PDF 저장 모달. 서명 당시 양식 스냅샷과 생체인증 고유번호를 출력한다.",
   },
+  "src/app/hr/components/mobile/MobilePunchDevTab.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "MOBILE_PUNCH",
+    counterpart: "src/app/hr/components/mobile/MobilePunchTab.tsx",
+    description:
+      "개발자 전용 모바일 출퇴근 화면. 지문·Face ID 생체인증 점검 및 기존 출퇴근 기능을 그대로 유지하여 테스트 용도로 제공한다.",
+  },
+  "src/app/hr/components/mobile/MobileApprovalTab.tsx": {
+    layer: "L3_UI_TABS",
+    menuId: "MOBILE_REQUEST",
+    counterpart: "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+    description:
+      "모바일 근태 결재자 전용 결재함 화면. 휴가·근태 신청 승인·반려, 허용범위 외 출퇴근 정상인증 확정 및 초과근무 승인·반려를 처리한다.",
+  },
 
   // =========================================================================
   // L9_DB_RPA_SCRIPTS — 명세 사전 추가 파일

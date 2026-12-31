@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   CalendarDays,
+  CheckSquare,
   Clock,
   FileCheck2,
   FolderKanban,
@@ -16,6 +17,8 @@ import type {
 } from "@/lib/hrStandaloneTypes";
 import { HR_MOBILE_TABS } from "@/lib/hrStandaloneTypes";
 import { MobilePunchTab } from "./MobilePunchTab";
+import { MobilePunchDevTab } from "./MobilePunchDevTab";
+import { MobileApprovalTab } from "./MobileApprovalTab";
 import { MobileRequestTab } from "./MobileRequestTab";
 import { MobileRecordsTab } from "./MobileRecordsTab";
 import { MobileBoardTab } from "./MobileBoardTab";
@@ -66,9 +69,15 @@ export function HrMobileAppShell({
   const [locationOpenNonce, setLocationOpenNonce] = useState(0);
   const [pwdBannerDismissed, setPwdBannerDismissed] = useState(false);
   const [viewportWidth, setViewportWidth] = useState<number>(390);
+  const [devPunchMode, setDevPunchMode] = useState(false);
+  const [approverViewOpen, setApproverViewOpen] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("devPunch") === "1") {
+      setDevPunchMode(true);
+    }
     const syncViewport = () => {
       const vv = window.visualViewport;
       const w = Math.round(vv?.width || window.innerWidth || 390);
@@ -88,6 +97,37 @@ export function HrMobileAppShell({
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
   const canViewMobileLocation =
     data.myMenuPermissions?.MOBILE_LOCATION?.canView ?? isManagerOrAdmin;
+
+  const isDeptLeader = useMemo(
+    () => data.departments.some((d) => d.leaderEmployeeId === data.user.id),
+    [data.departments, data.user.id]
+  );
+
+  const approverPendingCount = useMemo(() => {
+    const reqCnt = data.requests.filter(
+      (r) =>
+        r.status === "PENDING" &&
+        r.employeeId !== data.user.id &&
+        (r.approverId === data.user.id ||
+          (r.approvalSteps || []).some((s) => s.approverId === data.user.id) ||
+          (r.approverId === null && isManagerOrAdmin) ||
+          data.user.roleCode === "ADMIN")
+    ).length;
+    const verCnt = isManagerOrAdmin || isDeptLeader
+      ? data.attendanceLogs.filter(
+          (a) => a.verifyStatus === "VERIFY_REQUIRED" && a.employeeId !== data.user.id
+        ).length
+      : 0;
+    const otCnt = isManagerOrAdmin || isDeptLeader
+      ? data.attendanceLogs.filter(
+          (a) => a.overtimeStatus === "PENDING" && a.employeeId !== data.user.id
+        ).length
+      : 0;
+    return reqCnt + verCnt + otCnt;
+  }, [data.requests, data.attendanceLogs, data.user.id, data.user.roleCode, isManagerOrAdmin, isDeptLeader]);
+
+  const canUseApproverView =
+    isManagerOrAdmin || isDeptLeader || approverPendingCount > 0;
 
   const visibleTabs = useMemo(
     () =>
@@ -320,17 +360,40 @@ export function HrMobileAppShell({
           isCompactPhone ? "px-2.5" : "px-3"
         }`}
       >
-        {activeTab === "PUNCH" ? (
-          <MobilePunchTab
+        {approverViewOpen ? (
+          <MobileApprovalTab
             data={data}
             onRefresh={onRefresh}
             onError={onError}
             onNotify={onNotify}
-            onNavigateTab={onChangeTab}
           />
+        ) : activeTab === "PUNCH" ? (
+          devPunchMode ? (
+            <MobilePunchDevTab
+              data={data}
+              onRefresh={onRefresh}
+              onError={onError}
+              onNotify={onNotify}
+              onNavigateTab={(t) => {
+                setApproverViewOpen(false);
+                onChangeTab(t);
+              }}
+            />
+          ) : (
+            <MobilePunchTab
+              data={data}
+              onRefresh={onRefresh}
+              onError={onError}
+              onNotify={onNotify}
+              onNavigateTab={(t) => {
+                setApproverViewOpen(false);
+                onChangeTab(t);
+              }}
+            />
+          )
         ) : null}
 
-        {activeTab === "REQUEST" ? (
+        {!approverViewOpen && activeTab === "REQUEST" ? (
           <MobileRequestTab
             data={data}
             onRefresh={onRefresh}
@@ -339,7 +402,7 @@ export function HrMobileAppShell({
           />
         ) : null}
 
-        {activeTab === "RECORDS" ? (
+        {!approverViewOpen && activeTab === "RECORDS" ? (
           <MobileRecordsTab
             data={data}
             onRefresh={onRefresh}
@@ -348,7 +411,7 @@ export function HrMobileAppShell({
           />
         ) : null}
 
-        {activeTab === "BOARD" ? (
+        {!approverViewOpen && activeTab === "BOARD" ? (
           <MobileBoardTab
             data={data}
             onRefresh={onRefresh}
@@ -357,7 +420,7 @@ export function HrMobileAppShell({
           />
         ) : null}
 
-        {activeTab === "DOCS" ? (
+        {!approverViewOpen && activeTab === "DOCS" ? (
           <MobileDocsAndOrgTab
             data={data}
             onRefresh={onRefresh}
@@ -375,12 +438,12 @@ export function HrMobileAppShell({
         <div
           className="max-w-xl mx-auto grid"
           style={{
-            gridTemplateColumns: `repeat(${Math.max(1, visibleTabs.length)}, minmax(0, 1fr))`,
+            gridTemplateColumns: `repeat(${Math.max(1, visibleTabs.length + (canUseApproverView ? 1 : 0))}, minmax(0, 1fr))`,
           }}
         >
           {visibleTabs.map((tab) => {
             const Icon = TAB_ICONS[tab.key];
-            const isActive = activeTab === tab.key;
+            const isActive = !approverViewOpen && activeTab === tab.key;
             const badgeCount =
               tab.key === "BOARD"
                 ? unreadNoticeCount
@@ -392,7 +455,10 @@ export function HrMobileAppShell({
               <button
                 key={tab.key}
                 type="button"
-                onClick={() => onChangeTab(tab.key)}
+                onClick={() => {
+                  setApproverViewOpen(false);
+                  onChangeTab(tab.key);
+                }}
                 className={`relative h-14 min-w-0 px-1 flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 ease-out ${
                   isActive
                     ? "text-[var(--hr-accent)] font-bold"
@@ -413,6 +479,29 @@ export function HrMobileAppShell({
               </button>
             );
           })}
+          {canUseApproverView ? (
+            <button
+              type="button"
+              onClick={() => setApproverViewOpen(true)}
+              className={`relative h-14 min-w-0 px-1 flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 ease-out ${
+                approverViewOpen
+                  ? "text-[var(--hr-accent)] font-bold"
+                  : "text-[var(--hr-muted)]"
+              }`}
+            >
+              <div className="relative flex items-center justify-center">
+                <CheckSquare className="w-4 h-4 shrink-0" />
+                {approverPendingCount > 0 ? (
+                  <span className="absolute -top-1.5 -right-3 px-1 min-w-[15px] h-[15px] rounded-full bg-[var(--hr-alert)] text-[var(--hr-on-accent)] text-[9px] font-bold inline-flex items-center justify-center leading-none whitespace-nowrap shrink-0">
+                    {approverPendingCount}
+                  </span>
+                ) : null}
+              </div>
+              <span className="text-[11px] leading-tight whitespace-nowrap shrink-0">
+                결재함
+              </span>
+            </button>
+          ) : null}
         </div>
       </nav>
     </div>

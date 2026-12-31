@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "a06adbbfa3ebdf40",
+  "specFingerprint": "6b91b29031acc9ed",
   "summary": {
-    "totalErpFiles": 89,
-    "totalLines": 53930,
-    "totalKB": 1973.8,
+    "totalErpFiles": 91,
+    "totalLines": 55077,
+    "totalKB": 2017.8,
     "godFileCount": 7,
     "largeStaticDataCount": 0,
     "highCouplingHubCount": 8,
@@ -32,16 +32,16 @@
     {
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
-      "fileCount": 20,
-      "totalLines": 21638,
-      "totalKB": 812.7
+      "fileCount": 22,
+      "totalLines": 22808,
+      "totalKB": 858.2
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 9,
-      "totalLines": 6003,
-      "totalKB": 225
+      "totalLines": 5966,
+      "totalKB": 222.7
     },
     {
       "key": "L6_API_ROUTES",
@@ -68,8 +68,8 @@
       "key": "L9_DB_RPA_SCRIPTS",
       "label": "명세 스크립트 계층",
       "fileCount": 3,
-      "totalLines": 2191,
-      "totalKB": 88.9
+      "totalLines": 2205,
+      "totalKB": 89.7
     }
   ],
   "files": [
@@ -134,9 +134,9 @@
     },
     {
       "path": "scripts/descriptions/hrStandaloneDescriptions.cjs",
-      "lines": 612,
-      "sizeBytes": 35123,
-      "sizeKB": 34.3,
+      "lines": 626,
+      "sizeBytes": 35911,
+      "sizeKB": 35.1,
       "layer": "L9_DB_RPA_SCRIPTS",
       "layerLabel": "명세 스크립트 계층",
       "menuId": "SPEC_SSOT",
@@ -1092,9 +1092,9 @@
     },
     {
       "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
-      "lines": 1693,
-      "sizeBytes": 65306,
-      "sizeKB": 63.8,
+      "lines": 1654,
+      "sizeBytes": 63597,
+      "sizeKB": 62.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -1689,9 +1689,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/HrMobileAppShell.tsx",
-      "lines": 421,
-      "sizeBytes": 14300,
-      "sizeKB": 14,
+      "lines": 510,
+      "sizeBytes": 17956,
+      "sizeKB": 17.5,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -1701,8 +1701,10 @@
         "HrMobileAppShell"
       ],
       "internalImports": [
+        "src/app/hr/components/mobile/MobileApprovalTab.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobilePunchDevTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
@@ -1716,6 +1718,37 @@
       "dbTables": [],
       "optimizationSignals": [],
       "description": "임직원 모바일 단말 PWA 앱 셸. 상단 사용자·PWA 설치·PC 전환 헤더와 하단 5탭(출퇴근·근태신청·근태기록·소통·내문서) 고정 내비게이션을 렌더링한다."
+    },
+    {
+      "path": "src/app/hr/components/mobile/MobileApprovalTab.tsx",
+      "lines": 475,
+      "sizeBytes": 18787,
+      "sizeKB": 18.3,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "MOBILE_REQUEST",
+      "counterpart": "src/app/hr/components/desktop/DesktopApprovalInboxView.tsx",
+      "exports": [
+        "MobileApprovalTabProps",
+        "MobileApprovalTab"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/attendance",
+        "/api/hr/requests"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "모바일 근태 결재자 전용 결재함 화면. 휴가·근태 신청 승인·반려, 허용범위 외 출퇴근 정상인증 확정 및 초과근무 승인·반려를 처리한다."
     },
     {
       "path": "src/app/hr/components/mobile/MobileBoardTab.tsx",
@@ -1812,10 +1845,42 @@
       "description": "모바일 근무지 등록·편집 섹션. 모바일 단말 GPS 좌표 반영, 대화형 지도 중심점 지정, 주소 좌표검색, 허용반경·WiFi SSID 및 와일드카드(*) 공인IP 대역 저장을 제공한다."
     },
     {
+      "path": "src/app/hr/components/mobile/MobilePunchDevTab.tsx",
+      "lines": 734,
+      "sizeBytes": 29483,
+      "sizeKB": 28.8,
+      "layer": "L3_UI_TABS",
+      "layerLabel": "메뉴 탭 화면 계층",
+      "menuId": "MOBILE_PUNCH",
+      "counterpart": "src/app/hr/components/mobile/MobilePunchTab.tsx",
+      "exports": [
+        "MobilePunchTabProps",
+        "MobilePunchDevTab"
+      ],
+      "internalImports": [
+        "src/app/hr/components/shared/HrLocationMap.tsx",
+        "src/app/hr/components/shared/HrSharedUi.tsx",
+        "src/lib/hrClientApi.ts",
+        "src/lib/hrStandaloneDomain.ts",
+        "src/lib/hrStandaloneTypes.ts",
+        "src/lib/hrWebAuthnClient.ts"
+      ],
+      "importedBy": [
+        "src/app/hr/components/mobile/HrMobileAppShell.tsx"
+      ],
+      "fanIn": 1,
+      "apiEndpointsCalled": [
+        "/api/hr/attendance"
+      ],
+      "dbTables": [],
+      "optimizationSignals": [],
+      "description": "개발자 전용 모바일 출퇴근 화면. 지문·Face ID 생체인증 점검 및 기존 출퇴근 기능을 그대로 유지하여 테스트 용도로 제공한다."
+    },
+    {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 731,
-      "sizeBytes": 29234,
-      "sizeKB": 28.5,
+      "lines": 605,
+      "sizeBytes": 23277,
+      "sizeKB": 22.7,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",
@@ -2009,9 +2074,10 @@
         "src/app/hr/components/desktop/DesktopOrgDirectoryView.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
+        "src/app/hr/components/mobile/MobilePunchDevTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx"
       ],
-      "fanIn": 4,
+      "fanIn": 5,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [],
@@ -2146,9 +2212,11 @@
         "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
         "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
+        "src/app/hr/components/mobile/MobileApprovalTab.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
+        "src/app/hr/components/mobile/MobilePunchDevTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRegulationSection.tsx",
@@ -2157,7 +2225,7 @@
         "src/app/hr/components/shared/HrChangePasswordModal.tsx",
         "src/app/hr/page.tsx"
       ],
-      "fanIn": 31,
+      "fanIn": 33,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -2379,9 +2447,11 @@
         "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
         "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/desktop/HrLoginScreen.tsx",
+        "src/app/hr/components/mobile/MobileApprovalTab.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
+        "src/app/hr/components/mobile/MobilePunchDevTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRegulationSection.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
@@ -2392,7 +2462,7 @@
         "src/app/hr/page.tsx",
         "src/lib/hrWebAuthnClient.ts"
       ],
-      "fanIn": 33,
+      "fanIn": 35,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -2697,8 +2767,10 @@
         "src/app/hr/components/desktop/DesktopPersonnelMovementPanel.tsx",
         "src/app/hr/components/desktop/DesktopScheduleLocationView.tsx",
         "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
+        "src/app/hr/components/mobile/MobileApprovalTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
+        "src/app/hr/components/mobile/MobilePunchDevTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
@@ -2707,7 +2779,7 @@
         "src/lib/hrStandaloneSchema.ts",
         "src/lib/hrWeeklyApprovalService.ts"
       ],
-      "fanIn": 28,
+      "fanIn": 30,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -3008,9 +3080,11 @@
         "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
         "src/app/hr/components/desktop/DesktopWorkLocationAssignPanel.tsx",
         "src/app/hr/components/mobile/HrMobileAppShell.tsx",
+        "src/app/hr/components/mobile/MobileApprovalTab.tsx",
         "src/app/hr/components/mobile/MobileBoardTab.tsx",
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
         "src/app/hr/components/mobile/MobileLocationManageSection.tsx",
+        "src/app/hr/components/mobile/MobilePunchDevTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/mobile/MobileRecordsTab.tsx",
         "src/app/hr/components/mobile/MobileRequestTab.tsx",
@@ -3024,7 +3098,7 @@
         "src/lib/hrStandaloneSession.ts",
         "src/lib/hrWeeklyApprovalService.ts"
       ],
-      "fanIn": 55,
+      "fanIn": 57,
       "apiEndpointsCalled": [],
       "dbTables": [],
       "optimizationSignals": [
@@ -3055,10 +3129,11 @@
       ],
       "importedBy": [
         "src/app/hr/components/mobile/MobileDocsAndOrgTab.tsx",
+        "src/app/hr/components/mobile/MobilePunchDevTab.tsx",
         "src/app/hr/components/mobile/MobilePunchTab.tsx",
         "src/app/hr/components/shared/HrPrivacyConsentModal.tsx"
       ],
-      "fanIn": 3,
+      "fanIn": 4,
       "apiEndpointsCalled": [
         "/api/hr/webauthn"
       ],
