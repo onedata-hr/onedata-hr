@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "33541a7c26069ddc",
+  "specFingerprint": "401f566505b758e6",
   "summary": {
     "totalErpFiles": 91,
-    "totalLines": 55096,
-    "totalKB": 2018.6,
+    "totalLines": 55144,
+    "totalKB": 2020.1,
     "godFileCount": 7,
     "largeStaticDataCount": 0,
     "highCouplingHubCount": 8,
@@ -33,15 +33,15 @@
       "key": "L3_UI_TABS",
       "label": "메뉴 탭 화면 계층",
       "fileCount": 22,
-      "totalLines": 22808,
-      "totalKB": 858.2
+      "totalLines": 22832,
+      "totalKB": 858.9
     },
     {
       "key": "L4_UI_SUBMODULES",
       "label": "도메인 하위 패널·모달·타입 계층",
       "fileCount": 9,
-      "totalLines": 5985,
-      "totalKB": 223.5
+      "totalLines": 6009,
+      "totalKB": 224.3
     },
     {
       "key": "L6_API_ROUTES",
@@ -1846,9 +1846,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchDevTab.tsx",
-      "lines": 734,
-      "sizeBytes": 29483,
-      "sizeKB": 28.8,
+      "lines": 758,
+      "sizeBytes": 30265,
+      "sizeKB": 29.6,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",
       "menuId": "MOBILE_PUNCH",
@@ -1878,9 +1878,9 @@
     },
     {
       "path": "src/app/hr/components/mobile/MobilePunchTab.tsx",
-      "lines": 605,
-      "sizeBytes": 23277,
-      "sizeKB": 22.7,
+      "lines": 629,
+      "sizeBytes": 24059,
+      "sizeKB": 23.5,
       "layer": "L4_UI_SUBMODULES",
       "layerLabel": "도메인 하위 패널·모달·타입 계층",
       "menuId": "HR_MOBILE_PWA",

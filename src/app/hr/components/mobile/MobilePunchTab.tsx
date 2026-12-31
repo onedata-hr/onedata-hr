@@ -10,6 +10,7 @@ import type {
 } from "@/lib/hrStandaloneTypes";
 import { HR_VERIFY_STATUS_LABELS } from "@/lib/hrStandaloneTypes";
 import {
+  calculateHaversineMeters,
   evaluateAttendanceVerification,
   formatKstTimeHm,
   formatMinutesAsHoursText,
@@ -181,13 +182,36 @@ export function MobilePunchTab({
     const onSuccess = (pos: GeolocationPosition) => {
       setLocating(false);
       setGpsGuideState(null);
+      const lat = Number(pos.coords.latitude.toFixed(6));
+      const lng = Number(pos.coords.longitude.toFixed(6));
       setCoords({
-        lat: Number(pos.coords.latitude.toFixed(6)),
-        lng: Number(pos.coords.longitude.toFixed(6)),
+        lat,
+        lng,
         accuracy: Number.isFinite(pos.coords.accuracy)
           ? Math.round(pos.coords.accuracy)
           : null,
       });
+
+      if (assignedLocations.length > 1) {
+        const ranked = assignedLocations
+          .map((loc) => {
+            const dist = Math.round(
+              calculateHaversineMeters(lat, lng, loc.latitude, loc.longitude)
+            );
+            const inRange = dist <= (loc.radiusMeters || 30);
+            return { loc, dist, inRange };
+          })
+          .sort((a, b) => {
+            if (a.inRange !== b.inRange) return a.inRange ? -1 : 1;
+            return a.dist - b.dist;
+          });
+        const best = ranked[0];
+        if (best) {
+          setSelectedLocationId(best.loc.id);
+          onNotify(`위치 확인 완료 · ${best.loc.name} (${best.dist}m)`);
+          return;
+        }
+      }
       onNotify("위치 확인 완료");
     };
     const handleFailure = (err: GeolocationPositionError) => {
