@@ -93,6 +93,8 @@ export function HrMobileAppShell({
   }, []);
 
   const isCompactPhone = viewportWidth < 385;
+  const isDeveloperAccount =
+    String(data.user.loginId || "").trim().toLowerCase() === "hradmin";
   const isManagerOrAdmin =
     data.user.roleCode === "ADMIN" || data.user.roleCode === "MANAGER";
   const canViewMobileLocation =
@@ -223,6 +225,23 @@ export function HrMobileAppShell({
             </span>
           </span>
           <div className="flex items-center gap-0.5 shrink-0">
+            {isDeveloperAccount ? (
+              <button
+                type="button"
+                onClick={() => {
+                  setApproverViewOpen(false);
+                  onChangeTab("PUNCH");
+                  setDevPunchMode((prev) => !prev);
+                }}
+                className={`h-9 whitespace-nowrap font-bold ${
+                  devPunchMode
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-[var(--hr-muted)]"
+                } ${isCompactPhone ? "px-1 text-[11px]" : "px-2 text-xs"}`}
+              >
+                {devPunchMode ? "실무" : "개발"}
+              </button>
+            ) : null}
             {canInstallPwa && onInstallPwa ? (
               <button
                 type="button"
@@ -368,7 +387,7 @@ export function HrMobileAppShell({
             onNotify={onNotify}
           />
         ) : activeTab === "PUNCH" ? (
-          devPunchMode ? (
+          isDeveloperAccount && devPunchMode ? (
             <MobilePunchDevTab
               data={data}
               onRefresh={onRefresh}
