@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "targetRoute": "https://www.dragonrpa.co.kr/erp",
-  "specFingerprint": "619c0074a7a1660e",
+  "specFingerprint": "459b9025f3fa69b5",
   "summary": {
     "totalErpFiles": 91,
-    "totalLines": 55403,
-    "totalKB": 2031.1,
+    "totalLines": 55355,
+    "totalKB": 2029,
     "godFileCount": 7,
     "largeStaticDataCount": 0,
     "highCouplingHubCount": 8,
@@ -47,8 +47,8 @@
       "key": "L6_API_ROUTES",
       "label": "백엔드 API 라우트 계층",
       "fileCount": 24,
-      "totalLines": 13449,
-      "totalKB": 463.2
+      "totalLines": 13401,
+      "totalKB": 461
     },
     {
       "key": "L7_LINKED_ROUTES",
@@ -209,9 +209,9 @@
     },
     {
       "path": "src/app/api/hr/attendance/route.ts",
-      "lines": 1556,
-      "sizeBytes": 55644,
-      "sizeKB": 54.3,
+      "lines": 1507,
+      "sizeBytes": 53412,
+      "sizeKB": 52.2,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 계층",
       "menuId": "HR_ATTENDANCE_LEDGER",
@@ -423,9 +423,9 @@
     },
     {
       "path": "src/app/api/hr/bootstrap/route.ts",
-      "lines": 1583,
-      "sizeBytes": 62179,
-      "sizeKB": 60.7,
+      "lines": 1584,
+      "sizeBytes": 62232,
+      "sizeKB": 60.8,
       "layer": "L6_API_ROUTES",
       "layerLabel": "백엔드 API 라우트 계층",
       "menuId": "HR_SHELL",
@@ -1094,7 +1094,7 @@
     {
       "path": "src/app/hr/components/desktop/DesktopAttendanceLedgerView.tsx",
       "lines": 1654,
-      "sizeBytes": 63597,
+      "sizeBytes": 63576,
       "sizeKB": 62.1,
       "layer": "L3_UI_TABS",
       "layerLabel": "메뉴 탭 화면 계층",

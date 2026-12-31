@@ -669,6 +669,7 @@ export async function GET(req: Request) {
            FROM hr_sa_punch_attempt_logs l
            JOIN hr_sa_employees e ON e.id = l.employee_id
            LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+           WHERE l.block_reason <> 'DEVICE_MISMATCH'
            ORDER BY l.created_at DESC, l.id DESC
            LIMIT 200`
         )

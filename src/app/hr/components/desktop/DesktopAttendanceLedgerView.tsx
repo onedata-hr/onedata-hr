@@ -1446,7 +1446,7 @@ export function DesktopAttendanceLedgerView({
           <div className="hr-panel w-full max-w-6xl p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
               <span className="text-sm font-bold whitespace-nowrap">
-                단말기 불일치·부정 출퇴근 차단 이력 ({punchAttemptLogs.length}건)
+                부정 출퇴근 차단 이력 ({punchAttemptLogs.length}건)
               </span>
               <button
                 type="button"

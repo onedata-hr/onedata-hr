@@ -354,29 +354,19 @@ export async function POST(req: Request) {
             ownerName: owner.name,
             detailMessage: `타인(${owner.name}) 사용 단말기(${attemptedDeviceUid})에서 ${me.name} 계정 출퇴근 감지`,
           });
-        } else if (!registeredDeviceUid) {
-          // 최초 출퇴근 단말기를 기준 단말기로 자동 바인딩 (사용자 추가 조작 불필요)
-          await pool.query(
-            `UPDATE hr_sa_employees
-             SET registered_device_uid = $2,
-                 registered_device_label = $3,
-                 device_registered_at = NOW()
-             WHERE id = $1`,
-            [meId, attemptedDeviceUid, attemptedDeviceLabel]
-          );
-          deviceMatchStatus = "MATCHED";
-        } else if (attemptedDeviceUid === registeredDeviceUid) {
-          deviceMatchStatus = "MATCHED";
         } else {
-          // 기존 단말기와 다른 기기에서 출퇴근 (차단하지 않고 불일치 흔적 기록)
-          deviceMatchStatus = "DEVICE_MISMATCH";
-          await logBlockedAttempt({
-            blockReason: "DEVICE_MISMATCH",
-            registeredDeviceUid,
-            ownerId: null,
-            ownerName: "",
-            detailMessage: `기존 단말기(${registeredDeviceUid})와 다른 단말기(${attemptedDeviceUid} / ${attemptedDeviceLabel})에서 출퇴근 감지`,
-          });
+          // 본인 단말기(신규 또는 변경 브라우저/기기)는 단말불일치 차단 없이 최신 단말로 자동 갱신
+          if (attemptedDeviceUid !== registeredDeviceUid) {
+            await pool.query(
+              `UPDATE hr_sa_employees
+               SET registered_device_uid = $2,
+                   registered_device_label = $3,
+                   device_registered_at = NOW()
+               WHERE id = $1`,
+              [meId, attemptedDeviceUid, attemptedDeviceLabel]
+            );
+          }
+          deviceMatchStatus = "MATCHED";
         }
       }
 
@@ -1285,7 +1275,8 @@ export async function POST(req: Request) {
            FROM hr_sa_punch_attempt_logs l
            JOIN hr_sa_employees e ON e.id = l.employee_id
            LEFT JOIN hr_sa_departments d ON d.id = e.department_id
-           WHERE to_char(l.created_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM') = $1
+           WHERE l.block_reason <> 'DEVICE_MISMATCH'
+             AND to_char(l.created_at AT TIME ZONE 'Asia/Seoul', 'YYYY-MM') = $1
              AND ($2::int IS NULL OR e.company_id = $2::int)
            ORDER BY l.created_at DESC`,
           [ym, companyId]
@@ -1414,46 +1405,6 @@ export async function POST(req: Request) {
           departmentName: c.department_name,
           occurredAt: kst,
           evidence: `${ym} 중 기기변경 ${c.change_count}회 반복 (변경 단말: ${c.devices || "-"})`,
-        });
-      }
-
-      // 4. 등록 단말기 불일치 또는 미등록 단말 출퇴근
-      const unregByEmp = new Map<
-        number,
-        { no: string; name: string; dept: string; count: number; latestDate: string; mismatch: boolean }
-      >();
-      for (const r of logsRes.rows) {
-        const isMismatch =
-          r.device_match_status === "DEVICE_MISMATCH" ||
-          r.device_match_status === "SHARED_DEVICE" ||
-          Boolean(r.registered_device_uid && r.device_uid && r.registered_device_uid !== r.device_uid);
-        const isUnreg = r.device_match_status === "UNREGISTERED" || !r.device_uid;
-        if (!isMismatch && !isUnreg) continue;
-        const empId = Number(r.employee_id);
-        const cur = unregByEmp.get(empId) ?? {
-          no: r.employee_no,
-          name: r.employee_name,
-          dept: r.department_name,
-          count: 0,
-          latestDate: r.work_date,
-          mismatch: false,
-        };
-        cur.count += 1;
-        if (isMismatch) cur.mismatch = true;
-        if (r.work_date > cur.latestDate) cur.latestDate = r.work_date;
-        unregByEmp.set(empId, cur);
-      }
-      for (const [empId, info] of unregByEmp.entries()) {
-        findings.push({
-          id: `DEV_STAT-${empId}`,
-          severity: info.mismatch ? "HIGH" : "MEDIUM",
-          ruleCode: "UNREGISTERED_OR_MISMATCH",
-          ruleLabel: info.mismatch ? "등록 단말기 불일치 기록" : "단말기 미등록 출퇴근",
-          employeeNo: info.no,
-          employeeName: info.name,
-          departmentName: info.dept,
-          occurredAt: info.latestDate,
-          evidence: `${ym} 중 ${info.mismatch ? "불일치" : "미등록 단말"} 출퇴근 ${info.count}건 (기기등록 필요)`,
         });
       }
 
