@@ -35,6 +35,8 @@ function formatTodayKorean(): string {
   return `${y}년 ${m}월 ${d}일`;
 }
 
+const ENABLE_CONSENT_BIOMETRIC = false;
+
 export function HrPrivacyConsentModal({
   open,
   employeeName,
@@ -58,7 +60,9 @@ export function HrPrivacyConsentModal({
     (async () => {
       try {
         const [bioCheck, formRes] = await Promise.all([
-          checkDeviceBiometricAvailable(),
+          ENABLE_CONSENT_BIOMETRIC
+            ? checkDeviceBiometricAvailable()
+            : Promise.resolve({ available: true, deviceOs: "OTHER" as const }),
           hrApiFetch<{
             success: true;
             form: HrPrivacyConsentFormSpec;
@@ -98,26 +102,35 @@ export function HrPrivacyConsentModal({
     try {
       const deviceUid = getOrCreateHrDeviceUid();
       let biometricToken = "";
-      let biometricMethod: "WEBAUTHN_AUTH" | "WEBAUTHN_REG" = "WEBAUTHN_AUTH";
+      let biometricMethod: "WEBAUTHN_AUTH" | "WEBAUTHN_REG" | "SESSION_AUTH" =
+        "SESSION_AUTH";
 
-      if (hasBiometricCredential) {
-        try {
-          biometricToken = await verifyHrBiometricForPunch();
-          biometricMethod = "WEBAUTHN_AUTH";
-        } catch (authErr) {
-          const msg = authErr instanceof Error ? authErr.message : "";
-          if (msg.includes("등록된") || msg.includes("No credentials") || msg.includes("credential")) {
-            const reg = await registerHrBiometricDevice("REGISTER");
-            biometricToken = reg.biometricToken || (await verifyHrBiometricForPunch());
-            biometricMethod = "WEBAUTHN_REG";
-          } else {
-            throw authErr;
+      if (ENABLE_CONSENT_BIOMETRIC) {
+        if (hasBiometricCredential) {
+          try {
+            biometricToken = await verifyHrBiometricForPunch();
+            biometricMethod = "WEBAUTHN_AUTH";
+          } catch (authErr) {
+            const msg = authErr instanceof Error ? authErr.message : "";
+            if (
+              msg.includes("등록된") ||
+              msg.includes("No credentials") ||
+              msg.includes("credential")
+            ) {
+              const reg = await registerHrBiometricDevice("REGISTER");
+              biometricToken =
+                reg.biometricToken || (await verifyHrBiometricForPunch());
+              biometricMethod = "WEBAUTHN_REG";
+            } else {
+              throw authErr;
+            }
           }
+        } else {
+          const reg = await registerHrBiometricDevice("REGISTER");
+          biometricToken =
+            reg.biometricToken || (await verifyHrBiometricForPunch());
+          biometricMethod = "WEBAUTHN_REG";
         }
-      } else {
-        const reg = await registerHrBiometricDevice("REGISTER");
-        biometricToken = reg.biometricToken || (await verifyHrBiometricForPunch());
-        biometricMethod = "WEBAUTHN_REG";
       }
 
       const res = await hrApiFetch<{
@@ -442,17 +455,23 @@ export function HrPrivacyConsentModal({
             {submitting ? (
               <>
                 <CheckCircle2 className="h-4 w-4 animate-pulse" />
-                <span>생체인증 확인 중</span>
+                <span>{ENABLE_CONSENT_BIOMETRIC ? "생체인증 확인 중" : "저장 중"}</span>
               </>
             ) : (
               <>
-                <Fingerprint className="h-4 w-4" />
+                {ENABLE_CONSENT_BIOMETRIC ? <Fingerprint className="h-4 w-4" /> : <ShieldCheck className="h-4 w-4" />}
                 <span>
                   {gpsChoice === "AGREED"
-                    ? "지문·Face ID 서명 (GPS 동의)"
+                    ? ENABLE_CONSENT_BIOMETRIC
+                      ? "지문·Face ID 서명 (GPS 동의)"
+                      : "동의서 서명 제출 (GPS 동의)"
                     : gpsChoice === "DISAGREED"
-                    ? "지문·Face ID 서명 (GPS 부동의)"
-                    : "지문·Face ID 서명 제출"}
+                    ? ENABLE_CONSENT_BIOMETRIC
+                      ? "지문·Face ID 서명 (GPS 부동의)"
+                      : "동의서 서명 제출 (GPS 부동의)"
+                    : ENABLE_CONSENT_BIOMETRIC
+                    ? "지문·Face ID 서명 제출"
+                    : "동의서 서명 제출"}
                 </span>
               </>
             )}

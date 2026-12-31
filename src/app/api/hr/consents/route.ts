@@ -25,6 +25,7 @@ function toKstDateCompact(date: Date): string {
 }
 
 function generateBiometricAuthCode(params: {
+  prefix: "BIO" | "CON";
   employeeId: number;
   consentVersion: string;
   gpsConsentStatus: string;
@@ -44,7 +45,7 @@ function generateBiometricAuthCode(params: {
     salt,
   ].join("|");
   const hash = crypto.createHash("sha256").update(raw, "utf8").digest("hex").toUpperCase();
-  return `BIO-${ymd}-${hash.slice(0, 8)}-${hash.slice(8, 12)}`;
+  return `${params.prefix}-${ymd}-${hash.slice(0, 8)}-${hash.slice(8, 12)}`;
 }
 
 async function ensureActiveConsentForm(): Promise<HrPrivacyConsentFormSpec> {
@@ -192,10 +193,13 @@ export async function POST(req: Request) {
     const noticeAcknowledged = Boolean(body.noticeAcknowledged);
     const gpsConsentStatus = String(body.gpsConsentStatus || "").toUpperCase();
     const biometricToken = String(body.biometricToken || "").trim();
+    const rawMethod = String(body.biometricMethod || "").toUpperCase();
     const biometricMethod =
-      String(body.biometricMethod || "WEBAUTHN_AUTH").toUpperCase() === "WEBAUTHN_REG"
-        ? "WEBAUTHN_REG"
-        : "WEBAUTHN_AUTH";
+      biometricToken
+        ? rawMethod === "WEBAUTHN_REG"
+          ? "WEBAUTHN_REG"
+          : "WEBAUTHN_AUTH"
+        : "SESSION_AUTH";
     const deviceUid = String(body.deviceUid || "").trim().slice(0, 80);
 
     if (!noticeAcknowledged) {
@@ -218,40 +222,34 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!biometricToken) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "지문 또는 Face ID 생체인증이 필요합니다.",
-        },
-        { status: 400 }
-      );
-    }
-
     const pool = getErpPool();
     const form = await ensureActiveConsentForm();
 
-    // 1. 서버측 1회용 생체인증 토큰 검증
-    const chRes = await pool.query<{ id: number }>(
-      `SELECT id
-       FROM hr_sa_webauthn_challenges
-       WHERE employee_id = $1
-         AND token = $2
-         AND verified_at IS NOT NULL
-         AND expires_at > NOW()
-       ORDER BY id DESC
-       LIMIT 1`,
-      [session.uid, biometricToken]
-    );
-    const ch = chRes.rows[0];
-    if (!ch) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "생체인증 확인이 만료되었거나 유효하지 않습니다. 다시 인증하십시오.",
-        },
-        { status: 401 }
+    // 1. 생체인증 토큰이 전달된 경우 서버측 검증, 미전달(우회 모드) 시 로그인 세션 인증으로 처리
+    let challengeIdToDelete: number | null = null;
+    if (biometricToken) {
+      const chRes = await pool.query<{ id: number }>(
+        `SELECT id
+         FROM hr_sa_webauthn_challenges
+         WHERE employee_id = $1
+           AND token = $2
+           AND verified_at IS NOT NULL
+           AND expires_at > NOW()
+         ORDER BY id DESC
+         LIMIT 1`,
+        [session.uid, biometricToken]
       );
+      const ch = chRes.rows[0];
+      if (!ch) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: "생체인증 확인이 만료되었거나 유효하지 않습니다. 다시 인증하십시오.",
+          },
+          { status: 401 }
+        );
+      }
+      challengeIdToDelete = ch.id;
     }
 
     const credRes = await pool.query<{ credential_id: string; device_label: string }>(
@@ -263,16 +261,19 @@ export async function POST(req: Request) {
       [session.uid]
     );
     const cred = credRes.rows[0];
-    const credentialId = String(cred?.credential_id || "");
-    const deviceLabel = String(cred?.device_label || "");
+    const credentialId = biometricToken ? String(cred?.credential_id || "") : "";
+    const deviceLabel = biometricToken
+      ? String(cred?.device_label || "")
+      : "세션 본인확인";
     const clientIp = extractHrRequestClientIp(req);
     const now = new Date();
 
     const biometricAuthCode = generateBiometricAuthCode({
+      prefix: biometricToken ? "BIO" : "CON",
       employeeId: session.uid,
       consentVersion: form.version,
       gpsConsentStatus,
-      biometricToken,
+      biometricToken: biometricToken || `session:${session.uid}`,
       credentialId,
       now,
     });
@@ -288,10 +289,12 @@ export async function POST(req: Request) {
     let respondedAtIso = now.toISOString();
     try {
       await client.query("BEGIN");
-      await client.query(
-        `DELETE FROM hr_sa_webauthn_challenges WHERE id = $1`,
-        [ch.id]
-      );
+      if (challengeIdToDelete !== null) {
+        await client.query(
+          `DELETE FROM hr_sa_webauthn_challenges WHERE id = $1`,
+          [challengeIdToDelete]
+        );
+      }
       const insRes = await client.query<{ id: number; responded_at: Date }>(
         `INSERT INTO hr_sa_privacy_consents (
            employee_id, form_code, consent_version, notice_acknowledged,

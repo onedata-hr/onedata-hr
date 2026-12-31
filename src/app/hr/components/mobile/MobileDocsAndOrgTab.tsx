@@ -101,7 +101,11 @@ export function MobileDocsAndOrgTab({
   const [signatureDataUrl, setSignatureDataUrl] = useState("");
   const [signingContract, setSigningContract] = useState(false);
   const [bioRegistering, setBioRegistering] = useState(false);
-  const webAuthnSupported = isWebAuthnSupported();
+  // 생체인식 임시 우회 (개발자 전용 메뉴 제외)
+  const webAuthnSupported = false;
+  void isWebAuthnSupported;
+  void registerHrBiometricDevice;
+  void verifyHrBiometricForPunch;
 
   // 1-2. 입사서류(통장사본·주민등록등본) 상태
   const myDocs = useMemo(
