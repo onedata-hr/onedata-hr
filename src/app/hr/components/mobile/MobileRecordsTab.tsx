@@ -6,7 +6,7 @@ import type {
   HrAttendanceRecord,
   HrBootstrapPayload,
 } from "@/lib/hrStandaloneTypes";
-import { HR_VERIFY_STATUS_LABELS } from "@/lib/hrStandaloneTypes";
+import { HR_REQUEST_TYPE_LABELS } from "@/lib/hrStandaloneTypes";
 import {
   formatKstTimeHm,
   formatMinutesAsHoursText,
@@ -19,6 +19,16 @@ export interface MobileRecordsTabProps {
   onRefresh: (opts?: { ym?: string; date?: string }) => Promise<void>;
   onError: (message: string) => void;
   onNotify: (message: string) => void;
+}
+
+interface ApprovedRecordRow {
+  key: string;
+  sortDate: string;
+  dateLabel: string;
+  typeLabel: string;
+  tone: "accent" | "neutral";
+  detail: string;
+  note: string;
 }
 
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
@@ -65,16 +75,6 @@ export function MobileRecordsTab({
     [data.attendanceLogs, data.user.id, activeYm]
   );
 
-  const sortedLogs = useMemo(() => {
-    const copy = [...myMonthlyLogs];
-    copy.sort((a, b) =>
-      sortDesc
-        ? b.workDate.localeCompare(a.workDate)
-        : a.workDate.localeCompare(b.workDate)
-    );
-    return copy;
-  }, [myMonthlyLogs, sortDesc]);
-
   const logByDate = useMemo(() => {
     const map = new Map<string, HrAttendanceRecord>();
     for (const log of myMonthlyLogs) {
@@ -83,43 +83,109 @@ export function MobileRecordsTab({
     return map;
   }, [myMonthlyLogs]);
 
-  const leaveDates = useMemo(() => {
-    const set = new Set<string>();
+  const leaveLabelByDate = useMemo(() => {
+    const map = new Map<string, string>();
     const approvedLeaves = data.requests.filter(
       (r) =>
         r.employeeId === data.user.id &&
         r.status === "APPROVED" &&
-        (r.requestType === "ANNUAL" ||
-          r.requestType === "HALF_AM" ||
-          r.requestType === "HALF_PM")
+        r.requestType !== "OVERTIME" &&
+        r.requestType !== "GENERAL_DOC"
     );
     for (const req of approvedLeaves) {
       const s = new Date(`${req.startDate}T00:00:00Z`);
       const e = new Date(`${req.endDate}T00:00:00Z`);
       if (!Number.isFinite(s.getTime()) || !Number.isFinite(e.getTime())) continue;
+      const shortLabel =
+        req.requestType === "HALF_AM"
+          ? "오전반차"
+          : req.requestType === "HALF_PM"
+          ? "오후반차"
+          : HR_REQUEST_TYPE_LABELS[req.requestType] || "휴가";
       const cur = new Date(s);
       while (cur <= e) {
         const ymd = cur.toISOString().slice(0, 10);
         if (ymd.startsWith(activeYm)) {
-          set.add(ymd);
+          map.set(ymd, shortLabel);
         }
         cur.setUTCDate(cur.getUTCDate() + 1);
       }
     }
-    return set;
+    return map;
   }, [data.requests, data.user.id, activeYm]);
+
+  // 하단 일자별 기록: 승인된 초과근무 + 승인된 근태 내역 통합
+  const approvedItems = useMemo<ApprovedRecordRow[]>(() => {
+    const rows: ApprovedRecordRow[] = [];
+
+    // 1. 승인된 초과·야간근무 (근태 원장 기준)
+    for (const log of myMonthlyLogs) {
+      if (log.overtimeStatus !== "APPROVED") continue;
+      const otMin = log.approvedOvertimeMinutes || log.overtimeMinutes || 0;
+      const nightMin = log.approvedNightMinutes || log.nightMinutes || 0;
+      const parts: string[] = [];
+      if (otMin > 0) parts.push(`초과 ${formatMinutesAsHoursText(otMin)}`);
+      if (nightMin > 0) parts.push(`야간 ${formatMinutesAsHoursText(nightMin)}`);
+      if (log.isHolidayWork) parts.push("휴일근로");
+      rows.push({
+        key: `ot-${log.id}`,
+        sortDate: log.workDate,
+        dateLabel: log.workDate,
+        typeLabel: "초과근무",
+        tone: "accent",
+        detail: parts.length > 0 ? parts.join(" · ") : "초과 승인",
+        note: log.note || log.locationName || "-",
+      });
+    }
+
+    // 2. 승인된 근태·휴가 신청 내역
+    for (const req of data.requests) {
+      if (req.employeeId !== data.user.id) continue;
+      if (req.status !== "APPROVED") continue;
+      const inMonth =
+        (req.startDate || "").startsWith(activeYm) ||
+        (req.endDate || "").startsWith(activeYm);
+      if (!inMonth) continue;
+
+      const dateLabel =
+        req.startDate === req.endDate
+          ? req.startDate
+          : `${req.startDate} ~ ${req.endDate}`;
+      const amountText =
+        req.deductDays > 0
+          ? `${req.deductDays}일`
+          : req.hours > 0
+          ? `${req.hours}시간`
+          : req.startTime && req.endTime
+          ? `${req.startTime}~${req.endTime}`
+          : "-";
+
+      rows.push({
+        key: `req-${req.id}`,
+        sortDate: req.startDate || "",
+        dateLabel,
+        typeLabel: HR_REQUEST_TYPE_LABELS[req.requestType] || req.requestType,
+        tone: req.requestType === "OVERTIME" ? "accent" : "neutral",
+        detail: amountText,
+        note: req.reason || req.title || "-",
+      });
+    }
+
+    rows.sort((a, b) =>
+      sortDesc
+        ? b.sortDate.localeCompare(a.sortDate)
+        : a.sortDate.localeCompare(b.sortDate)
+    );
+    return rows;
+  }, [myMonthlyLogs, data.requests, data.user.id, activeYm, sortDesc]);
 
   const summary = useMemo(() => {
     let workDays = 0;
-    let earlyLeaveCount = 0;
     let totalMinutes = 0;
     let verifyRequiredCount = 0;
 
     for (const log of myMonthlyLogs) {
       if (log.clockInAt) workDays += 1;
-      if (log.earlyLeaveAt || log.lastPunchType === "EARLY_LEAVE") {
-        earlyLeaveCount += 1;
-      }
       totalMinutes += Math.max(0, log.workMinutes || 0);
       if (log.verifyStatus === "VERIFY_REQUIRED") {
         verifyRequiredCount += 1;
@@ -127,7 +193,6 @@ export function MobileRecordsTab({
     }
     return {
       workDays,
-      earlyLeaveCount,
       totalMinutes,
       verifyRequiredCount,
     };
@@ -139,11 +204,7 @@ export function MobileRecordsTab({
     Math.round((Math.max(0, data.myWeeklyMinutes) / weeklyMaxMinutes) * 100)
   );
   const weeklyBarColor =
-    data.myWeeklyMinutes > weeklyMaxMinutes
-      ? "var(--hr-alert)"
-      : data.myWeeklyMinutes >= 45 * 60
-      ? "var(--hr-alert)"
-      : "var(--hr-accent)";
+    data.myWeeklyMinutes >= 45 * 60 ? "var(--hr-alert)" : "var(--hr-accent)";
 
   const calendarCells = useMemo(
     () => buildMonthCalendarCells(activeYm),
@@ -231,27 +292,9 @@ export function MobileRecordsTab({
             <span>달력</span>
           </span>
           <div className="flex items-center gap-2 text-[10px] font-bold whitespace-nowrap">
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <span
-                className="w-2 h-2 rounded-full inline-block shrink-0"
-                style={{ backgroundColor: "var(--hr-accent)" }}
-              />
-              출근
-            </span>
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <span
-                className="w-2 h-2 rounded-full inline-block shrink-0"
-                style={{ backgroundColor: "var(--hr-muted)" }}
-              />
-              휴가
-            </span>
-            <span className="inline-flex items-center gap-1 whitespace-nowrap">
-              <span
-                className="w-2 h-2 rounded-full inline-block shrink-0"
-                style={{ backgroundColor: "var(--hr-alert)" }}
-              />
-              확인필요
-            </span>
+            <span className="text-[var(--hr-accent)] whitespace-nowrap">정상출근</span>
+            <span className="text-[var(--hr-alert)] whitespace-nowrap">확인필요</span>
+            <span className="text-[var(--hr-muted)] whitespace-nowrap">승인휴가</span>
           </div>
         </div>
 
@@ -275,43 +318,44 @@ export function MobileRecordsTab({
               return (
                 <div
                   key={`empty-${idx}`}
-                  className="h-10 border-r border-b border-[var(--hr-border)] bg-[var(--hr-bg-sub)]/40"
+                  className="min-h-[54px] border-r border-b border-[var(--hr-border)] bg-[var(--hr-bg-sub)]/40"
                 />
               );
             }
             const log = logByDate.get(cell.ymd);
-            const isLeave = leaveDates.has(cell.ymd);
+            const leaveLabel = leaveLabelByDate.get(cell.ymd);
             const hasVerifyReq = log?.verifyStatus === "VERIFY_REQUIRED";
-            const hasAttend = Boolean(log?.clockInAt);
+            const inHm = log?.clockInAt ? formatKstTimeHm(log.clockInAt) : "";
+            const outHm = log?.clockOutAt ? formatKstTimeHm(log.clockOutAt) : "";
 
             return (
               <div
                 key={cell.ymd}
-                className="h-10 px-1 py-1 border-r border-b border-[var(--hr-border)] flex flex-col items-center justify-between"
+                className="min-h-[54px] px-0.5 py-1 border-r border-b border-[var(--hr-border)] flex flex-col items-center justify-start gap-0.5 overflow-hidden"
               >
                 <span className="text-[11px] font-bold text-[var(--hr-ink)] leading-none whitespace-nowrap">
                   {cell.day}
                 </span>
-                <div className="flex items-center justify-center gap-0.5 h-2">
-                  {hasAttend ? (
+                {inHm || outHm ? (
+                  <div className="flex flex-col items-center leading-[1.15] font-mono text-[9px] tracking-tighter mt-0.5">
                     <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: "var(--hr-accent)" }}
-                    />
-                  ) : null}
-                  {isLeave ? (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: "var(--hr-muted)" }}
-                    />
-                  ) : null}
-                  {hasVerifyReq ? (
-                    <span
-                      className="w-1.5 h-1.5 rounded-full shrink-0"
-                      style={{ backgroundColor: "var(--hr-alert)" }}
-                    />
-                  ) : null}
-                </div>
+                      className={`whitespace-nowrap font-semibold ${
+                        hasVerifyReq
+                          ? "text-[var(--hr-alert)]"
+                          : "text-[var(--hr-accent)]"
+                      }`}
+                    >
+                      {inHm || "-"}
+                    </span>
+                    <span className="text-[var(--hr-ink-sub)] whitespace-nowrap">
+                      {outHm || "-"}
+                    </span>
+                  </div>
+                ) : leaveLabel ? (
+                  <span className="mt-1 text-[9px] font-semibold text-[var(--hr-muted)] truncate max-w-full">
+                    {leaveLabel}
+                  </span>
+                ) : null}
               </div>
             );
           })}
@@ -321,69 +365,49 @@ export function MobileRecordsTab({
       <section className="py-3 border-b border-[var(--hr-line)] flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-bold text-[var(--hr-ink)] whitespace-nowrap">
-            일별 기록 · {sortedLogs.length}건
+            승인 근태·초과근무 · {approvedItems.length}건
           </span>
           <button
             type="button"
             onClick={() => setSortDesc((v) => !v)}
-            className="hr-btn hr-btn-sm"
+            className="hr-btn hr-btn-sm whitespace-nowrap"
           >
             <span>{sortDesc ? "최신순" : "일자순"}</span>
           </button>
         </div>
 
-        {sortedLogs.length === 0 ? (
+        {approvedItems.length === 0 ? (
           <div className="py-6 text-center text-xs text-[var(--hr-ink-muted)] border-t border-[var(--hr-border)]">
-            해당 연월에 기록된 근태 내역이 없습니다.
+            해당 연월에 승인된 초과근무 및 근태 내역이 없습니다.
           </div>
         ) : (
           <div className="hr-grid-wrap">
             <table className="hr-grid">
               <thead>
                 <tr>
-                  <th>일자</th>
-                  <th>출근</th>
-                  <th>퇴근</th>
-                  <th>근로시간</th>
-                  <th>근무지·거리</th>
-                  <th>인증상태</th>
-                  <th>사유</th>
+                  <th className="whitespace-nowrap">일자</th>
+                  <th className="whitespace-nowrap">구분</th>
+                  <th className="whitespace-nowrap">승인시간·일수</th>
+                  <th className="whitespace-nowrap">상태</th>
+                  <th className="whitespace-nowrap">사유·내용</th>
                 </tr>
               </thead>
               <tbody>
-                {sortedLogs.map((log) => {
-                  const reasonText =
-                    [log.outOfRangeReason, log.note]
-                      .filter(Boolean)
-                      .join(" / ") || "-";
-                  const locDistance = log.locationName
-                    ? `${log.locationName}${
-                        log.distanceMeters !== null
-                          ? ` · ${log.distanceMeters}m`
-                          : ""
-                      }`
-                    : "-";
-                  return (
-                    <tr key={log.id}>
-                      <td className="font-bold">{log.workDate}</td>
-                      <td>{formatKstTimeHm(log.clockInAt)}</td>
-                      <td>{formatKstTimeHm(log.clockOutAt)}</td>
-                      <td>{formatMinutesAsHoursText(log.workMinutes)}</td>
-                      <td>{locDistance}</td>
-                      <td>
-                        <HrBadge
-                          label={HR_VERIFY_STATUS_LABELS[log.verifyStatus]}
-                          tone={
-                            log.verifyStatus === "VERIFIED"
-                              ? "success"
-                              : "warning"
-                          }
-                        />
-                      </td>
-                      <td>{reasonText}</td>
-                    </tr>
-                  );
-                })}
+                {approvedItems.map((item) => (
+                  <tr key={item.key}>
+                    <td className="font-bold font-mono whitespace-nowrap">
+                      {item.dateLabel}
+                    </td>
+                    <td className="whitespace-nowrap">
+                      <HrBadge label={item.typeLabel} tone={item.tone} />
+                    </td>
+                    <td className="font-mono whitespace-nowrap">{item.detail}</td>
+                    <td className="whitespace-nowrap">
+                      <HrBadge label="승인" tone="success" />
+                    </td>
+                    <td className="whitespace-nowrap">{item.note}</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
