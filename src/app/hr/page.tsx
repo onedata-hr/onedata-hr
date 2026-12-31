@@ -215,6 +215,22 @@ export default function HrStandalonePage() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!bootstrapData || surfaceMode !== "DESKTOP") return;
+    const timer = window.setTimeout(() => {
+      void import("./components/desktop/DesktopAttendanceLedgerView");
+      void import("./components/desktop/DesktopScheduleLocationView");
+      void import("./components/desktop/DesktopApprovalInboxView");
+      void import("./components/desktop/DesktopOrgDirectoryView");
+      void import("./components/desktop/DesktopContractCertView");
+      void import("./components/desktop/DesktopPayrollSlipView");
+      void import("./components/desktop/DesktopNoticeBoardRoomView");
+      void import("./components/desktop/DesktopRegulationView");
+      void import("./components/desktop/DesktopPermissionAdminView");
+    }, 150);
+    return () => window.clearTimeout(timer);
+  }, [Boolean(bootstrapData), surfaceMode]);
+
   const showToast = useCallback((msg: string) => {
     setToastMessage(msg);
     window.setTimeout(() => {
@@ -787,7 +803,7 @@ export default function HrStandalonePage() {
             </aside>
 
             <main
-              key={`${bootstrapData.user.id}:${desktopMenu}`}
+              key={bootstrapData.user.id}
               className="flex-1 min-w-0 min-h-0 p-6 overflow-y-auto overflow-x-hidden print:overflow-visible"
             >
               {renderDesktopContent(bootstrapData)}

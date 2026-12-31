@@ -46,6 +46,23 @@ const STANDARD_CONTRACT_TEMPLATE = `표준 근로계약서
 
 async function initSchemaAndSeedInternal(): Promise<void> {
   const pool = getErpPool();
+  // Fast-path: 최신 스키마 컬럼이 이미 존재하면 무거운 DDL 트랜잭션을 즉시 생략한다.
+  try {
+    const fastCheck = await pool.query(
+      `SELECT 1
+       FROM information_schema.columns
+       WHERE table_schema = 'public'
+         AND table_name = 'hr_sa_privacy_consents'
+         AND column_name = 'form_content_hash'
+       LIMIT 1`
+    );
+    if (fastCheck.rows.length > 0) {
+      return;
+    }
+  } catch {
+    // 초기 DB이거나 메타 조회 실패 시 전체 스키마 초기화를 진행한다.
+  }
+
   const client = await pool.connect();
   try {
     await client.query("BEGIN");

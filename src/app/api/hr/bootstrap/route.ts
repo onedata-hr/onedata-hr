@@ -370,6 +370,9 @@ export async function GET(req: Request) {
       payrollsRes,
       roomsRes,
       roomBookingsRes,
+      punchAttemptRes,
+      leavePromoRes,
+      substituteLeaveStatus,
     ] = await Promise.all([
       pool.query(
         `SELECT work_date, clock_in_at, clock_out_at, work_minutes
@@ -657,55 +660,54 @@ export async function GET(req: Request) {
          ORDER BY b.booking_date ASC, b.start_time ASC, b.id ASC`,
         [`${yearMonth}%`, selectedDate, todayYmd]
       ),
+      isManagerOrAdmin
+        ? pool.query(
+            `SELECT
+               l.*,
+               e.employee_no,
+               e.name AS employee_name,
+               COALESCE(d.name, '미배정') AS department_name
+             FROM hr_sa_punch_attempt_logs l
+             JOIN hr_sa_employees e ON e.id = l.employee_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE l.block_reason <> 'DEVICE_MISMATCH'
+             ORDER BY l.created_at DESC, l.id DESC
+             LIMIT 200`
+          )
+        : Promise.resolve({ rows: [] as Record<string, unknown>[] }),
+      isManagerOrAdmin
+        ? pool.query(
+            `SELECT p.*,
+                    e.employee_no,
+                    e.name AS employee_name,
+                    e.company_id,
+                    COALESCE(c.name, '') AS company_name,
+                    COALESCE(d.name, '미배정') AS department_name,
+                    e.position_name
+             FROM hr_sa_leave_promotions p
+             JOIN hr_sa_employees e ON e.id = p.employee_id
+             LEFT JOIN hr_sa_companies c ON c.id = e.company_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             ORDER BY p.promo_year DESC, p.quarter DESC, e.id ASC`
+          )
+        : pool.query(
+            `SELECT p.*,
+                    e.employee_no,
+                    e.name AS employee_name,
+                    e.company_id,
+                    COALESCE(c.name, '') AS company_name,
+                    COALESCE(d.name, '미배정') AS department_name,
+                    e.position_name
+             FROM hr_sa_leave_promotions p
+             JOIN hr_sa_employees e ON e.id = p.employee_id
+             LEFT JOIN hr_sa_companies c ON c.id = e.company_id
+             LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+             WHERE p.employee_id = $1
+             ORDER BY p.promo_year DESC, p.quarter DESC`,
+            [meId]
+          ),
+      computeSubstituteLeaveStatus(pool, meId, todayYmd),
     ]);
-
-    const punchAttemptRes = isManagerOrAdmin
-      ? await pool.query(
-          `SELECT
-             l.*,
-             e.employee_no,
-             e.name AS employee_name,
-             COALESCE(d.name, '미배정') AS department_name
-           FROM hr_sa_punch_attempt_logs l
-           JOIN hr_sa_employees e ON e.id = l.employee_id
-           LEFT JOIN hr_sa_departments d ON d.id = e.department_id
-           WHERE l.block_reason <> 'DEVICE_MISMATCH'
-           ORDER BY l.created_at DESC, l.id DESC
-           LIMIT 200`
-        )
-      : { rows: [] as Record<string, unknown>[] };
-
-    const leavePromoRes = isManagerOrAdmin
-      ? await pool.query(
-          `SELECT p.*,
-                  e.employee_no,
-                  e.name AS employee_name,
-                  e.company_id,
-                  COALESCE(c.name, '') AS company_name,
-                  COALESCE(d.name, '미배정') AS department_name,
-                  e.position_name
-           FROM hr_sa_leave_promotions p
-           JOIN hr_sa_employees e ON e.id = p.employee_id
-           LEFT JOIN hr_sa_companies c ON c.id = e.company_id
-           LEFT JOIN hr_sa_departments d ON d.id = e.department_id
-           ORDER BY p.promo_year DESC, p.quarter DESC, e.id ASC`
-        )
-      : await pool.query(
-          `SELECT p.*,
-                  e.employee_no,
-                  e.name AS employee_name,
-                  e.company_id,
-                  COALESCE(c.name, '') AS company_name,
-                  COALESCE(d.name, '미배정') AS department_name,
-                  e.position_name
-           FROM hr_sa_leave_promotions p
-           JOIN hr_sa_employees e ON e.id = p.employee_id
-           LEFT JOIN hr_sa_companies c ON c.id = e.company_id
-           LEFT JOIN hr_sa_departments d ON d.id = e.department_id
-           WHERE p.employee_id = $1
-           ORDER BY p.promo_year DESC, p.quarter DESC`,
-          [meId]
-        );
 
     const usedLeaveMap = new Map<number, number>();
     for (const r of leaveUsageRes.rows) {
@@ -1518,12 +1520,6 @@ export async function GET(req: Request) {
         createdAt: toIsoStringRequired(r.created_at),
       };
     });
-
-    const substituteLeaveStatus = await computeSubstituteLeaveStatus(
-      pool,
-      user.id,
-      todayYmd
-    );
 
     const payload: HrBootstrapPayload = {
       success: true,

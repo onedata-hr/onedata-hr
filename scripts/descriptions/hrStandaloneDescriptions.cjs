@@ -558,14 +558,14 @@ const HR_STANDALONE_DESCRIPTIONS = {
     menuId: "HR_ATTENDANCE_LEDGER",
     counterpart: "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx",
     description:
-      "주간 팀장 승인 조직 대상 1주 단위 근무내역 조회(GET) 및 팀장 단건·일괄 승인·반려·초기화 처리(POST) API 라우트",
+      "주간 팀장 승인 조직 대상 1주 단위 근무내역 조회(GET) 및 팀장 단건·일괄 승인·주간 출퇴근 수동입력·초기화 처리(POST) API 라우트",
   },
   "src/app/hr/components/desktop/DesktopWeeklyApprovalView.tsx": {
     layer: "L3_UI_TABS",
     menuId: "HR_ATTENDANCE_LEDGER",
     counterpart: "src/app/api/hr/weekly-approvals/route.ts",
     description:
-      "휴일근무 조직 팀장 전용 주간 근태 승인 화면. 주간(월~일) 일별 출퇴근 현황, 근로일수, 휴일근무, 5일 초과 대체휴무 발생 집계 및 단건·일괄 승인 처리를 제공한다.",
+      "휴일근무 조직 팀장 전용 주간 근태 승인 화면. 주간(월~일) 일별 출퇴근 현황, 근로일수, 휴일근무, 5일 초과 대체휴무 발생 집계, 주간 출퇴근 수동입력·수정 모달 및 단건·일괄 승인 처리를 제공한다.",
   },
   "src/lib/hrPrivacyConsentForm.ts": {
     layer: "L8_DOMAIN_LIBS",

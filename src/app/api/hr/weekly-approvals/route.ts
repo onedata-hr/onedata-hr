@@ -1,12 +1,21 @@
 import { NextResponse } from "next/server";
 import { getErpPool } from "@/lib/supabaseErp";
 import { getHrSessionFromRequest } from "@/lib/hrStandaloneSession";
-import { getKstTodayYmd } from "@/lib/hrStandaloneDomain";
+import {
+  calculateWorkMinutes,
+  getKstTodayYmd,
+  isHolidayWorkDate,
+} from "@/lib/hrStandaloneDomain";
 import {
   buildWeeklyApprovalRows,
   getKstWeekRange,
 } from "@/lib/hrWeeklyApprovalService";
-import type { HrApprovalStatus, HrRoleCode } from "@/lib/hrStandaloneTypes";
+import type {
+  HrApprovalStatus,
+  HrOvertimeStatus,
+  HrPunchType,
+  HrRoleCode,
+} from "@/lib/hrStandaloneTypes";
 
 export const dynamic = "force-dynamic";
 
@@ -276,8 +285,234 @@ export async function POST(req: Request) {
       );
     }
 
-    const { weekStart, weekEnd } = getKstWeekRange(rawWeekStart);
+    const { weekStart, weekEnd, dates } = getKstWeekRange(rawWeekStart);
     const allowedIds = actor.allowedDepartments.map((d) => d.id);
+
+    if (action === "MANUAL_WEEK_SAVE") {
+      const targetEmpId = Number(body.employeeId || 0);
+      if (!targetEmpId) {
+        return NextResponse.json(
+          { success: false, error: "대상 구성원 ID가 필요합니다." },
+          { status: 400 }
+        );
+      }
+
+      const empRes = await pool.query<{
+        id: number;
+        department_id: number | null;
+        schedule_name: string;
+        start_time: string;
+        end_time: string;
+        break_minutes: number;
+        work_days: string;
+        location_name: string;
+      }>(
+        `SELECT e.id,
+                e.department_id,
+                COALESCE(s.name, '표준 고정근무 (09:00~18:00)') AS schedule_name,
+                COALESCE(NULLIF(e.contract_start_time, ''), l.open_time, s.start_time, '09:00') AS start_time,
+                COALESCE(NULLIF(e.contract_end_time, ''), l.close_time, s.end_time, '18:00') AS end_time,
+                COALESCE(e.contract_break_minutes, l.default_break_minutes, s.break_minutes, 60) AS break_minutes,
+                COALESCE(l.work_days, s.work_days, '월,화,수,목,금') AS work_days,
+                COALESCE(l.name, d.name, '') AS location_name
+         FROM hr_sa_employees e
+         LEFT JOIN hr_sa_departments d ON d.id = e.department_id
+         LEFT JOIN hr_sa_work_schedules s ON s.id = e.schedule_id
+         LEFT JOIN hr_sa_work_locations l ON l.id = COALESCE(e.work_location_id, d.work_location_id)
+         WHERE e.id = $1::int AND e.employment_status <> 'RESIGNED'
+         LIMIT 1`,
+        [targetEmpId]
+      );
+      const emp = empRes.rows[0];
+      if (!emp) {
+        return NextResponse.json(
+          { success: false, error: "대상 구성원을 찾을 수 없습니다." },
+          { status: 404 }
+        );
+      }
+      if (
+        !actor.isFullScopeAdmin &&
+        (emp.department_id === null || !allowedIds.includes(Number(emp.department_id)))
+      ) {
+        return NextResponse.json(
+          { success: false, error: "해당 조직 구성원의 근태를 수정할 권한이 없습니다." },
+          { status: 403 }
+        );
+      }
+
+      const rawEntries = Array.isArray(body.entries) ? body.entries : [];
+      const note = String(body.note || "").trim().slice(0, 300);
+      const approveImmediately = Boolean(body.approveImmediately);
+      const validDateSet = new Set(dates);
+
+      const client = await pool.connect();
+      try {
+        await client.query("BEGIN");
+        for (const item of rawEntries) {
+          const rec = (item || {}) as Record<string, unknown>;
+          const workDate = String(rec.workDate || "").trim();
+          if (!validDateSet.has(workDate)) continue;
+          const mode = String(rec.mode || "WORK").toUpperCase();
+          const clockInHm = String(rec.clockInHm || "").trim();
+          const clockOutHm = String(rec.clockOutHm || "").trim();
+
+          if (mode === "OFF" || !/^\d{2}:\d{2}$/.test(clockInHm)) {
+            await client.query(
+              `DELETE FROM hr_sa_attendance_logs
+               WHERE employee_id = $1::int AND work_date = $2::text`,
+              [targetEmpId, workDate]
+            );
+            continue;
+          }
+
+          const clockInIso = `${workDate}T${clockInHm}:00+09:00`;
+          let clockOutIso: string | null = null;
+          if (/^\d{2}:\d{2}$/.test(clockOutHm)) {
+            if (clockOutHm >= clockInHm) {
+              clockOutIso = `${workDate}T${clockOutHm}:00+09:00`;
+            } else {
+              const nextDt = new Date(`${workDate}T00:00:00Z`);
+              nextDt.setUTCDate(nextDt.getUTCDate() + 1);
+              const nextYmd = nextDt.toISOString().slice(0, 10);
+              clockOutIso = `${nextYmd}T${clockOutHm}:00+09:00`;
+            }
+          }
+
+          const lastPunchType: HrPunchType = clockOutIso ? "CLOCK_OUT" : "CLOCK_IN";
+          const { workMinutes, overtimeMinutes, nightMinutes } =
+            calculateWorkMinutes(
+              clockInIso,
+              clockOutIso,
+              Number(emp.break_minutes || 60),
+              480
+            );
+          const isHolidayWork = isHolidayWorkDate(workDate, emp.work_days);
+          const overtimeStatus: HrOvertimeStatus =
+            overtimeMinutes > 0 || nightMinutes > 0 || isHolidayWork
+              ? "PENDING"
+              : "NONE";
+
+          await client.query(
+            `INSERT INTO hr_sa_attendance_logs (
+               employee_id, work_date, schedule_name, scheduled_start, scheduled_end,
+               scheduled_minutes, rule_source, clock_in_at, early_leave_at, clock_out_at,
+               last_punch_type, work_minutes, overtime_minutes, night_minutes,
+               is_holiday_work, overtime_status, approved_overtime_minutes, approved_night_minutes,
+               client_ip, location_name, verify_status, verify_method,
+               verified_by_name, verified_at, note, device_match_status
+             ) VALUES (
+               $1, $2, $3, $4, $5,
+               480, 'SCHEDULE', $6, NULL, $7,
+               $8, $9, $10, $11,
+               $12, $13, 0, 0,
+               'MANUAL', $14, 'VERIFIED', 'ADMIN_MANUAL',
+               $15, NOW(), $16, 'MATCHED'
+             )
+             ON CONFLICT (employee_id, work_date)
+             DO UPDATE SET
+               clock_in_at = EXCLUDED.clock_in_at,
+               early_leave_at = NULL,
+               clock_out_at = EXCLUDED.clock_out_at,
+               last_punch_type = EXCLUDED.last_punch_type,
+               work_minutes = EXCLUDED.work_minutes,
+               overtime_minutes = EXCLUDED.overtime_minutes,
+               night_minutes = EXCLUDED.night_minutes,
+               is_holiday_work = EXCLUDED.is_holiday_work,
+               overtime_status = EXCLUDED.overtime_status,
+               verify_status = 'VERIFIED',
+               verify_method = 'ADMIN_MANUAL',
+               verified_by_name = EXCLUDED.verified_by_name,
+               verified_at = NOW(),
+               note = CASE WHEN EXCLUDED.note <> '' THEN EXCLUDED.note ELSE hr_sa_attendance_logs.note END`,
+            [
+              targetEmpId,
+              workDate,
+              emp.schedule_name,
+              emp.start_time,
+              emp.end_time,
+              clockInIso,
+              clockOutIso,
+              lastPunchType,
+              workMinutes,
+              overtimeMinutes,
+              nightMinutes,
+              isHolidayWork,
+              overtimeStatus,
+              emp.location_name,
+              actor.name,
+              note,
+            ]
+          );
+        }
+        await client.query("COMMIT");
+      } catch (txErr) {
+        await client.query("ROLLBACK");
+        throw txErr;
+      } finally {
+        client.release();
+      }
+
+      const rebuilt = await buildWeeklyApprovalRows(pool, weekStart, allowedIds);
+      const updatedRow = rebuilt.rows.find((r) => r.employeeId === targetEmpId);
+      if (updatedRow) {
+        const nextStatus: HrApprovalStatus = approveImmediately
+          ? "APPROVED"
+          : updatedRow.status === "REJECTED"
+          ? "PENDING"
+          : updatedRow.status;
+        await pool.query(
+          `INSERT INTO hr_sa_weekly_approvals (
+             employee_id, department_id, week_start, week_end,
+             work_days, holiday_work_days, total_work_minutes, substitute_earned_days,
+             status, approved_by, approved_by_name, approved_at, note, updated_at
+           ) VALUES (
+             $1::int, $2::int, $3::text, $4::text,
+             $5::int, $6::int, $7::int, $8::numeric,
+             $9::text, $10::int, $11::text, CASE WHEN $9::text = 'APPROVED' THEN NOW() ELSE NULL END, $12::text, NOW()
+           )
+           ON CONFLICT (employee_id, week_start)
+           DO UPDATE SET
+             department_id = EXCLUDED.department_id,
+             week_end = EXCLUDED.week_end,
+             work_days = EXCLUDED.work_days,
+             holiday_work_days = EXCLUDED.holiday_work_days,
+             total_work_minutes = EXCLUDED.total_work_minutes,
+             substitute_earned_days = EXCLUDED.substitute_earned_days,
+             status = EXCLUDED.status,
+             approved_by = CASE WHEN EXCLUDED.status = 'APPROVED' THEN EXCLUDED.approved_by ELSE hr_sa_weekly_approvals.approved_by END,
+             approved_by_name = CASE WHEN EXCLUDED.status = 'APPROVED' THEN EXCLUDED.approved_by_name ELSE hr_sa_weekly_approvals.approved_by_name END,
+             approved_at = CASE WHEN EXCLUDED.status = 'APPROVED' THEN NOW() ELSE hr_sa_weekly_approvals.approved_at END,
+             note = CASE WHEN EXCLUDED.note <> '' THEN EXCLUDED.note ELSE hr_sa_weekly_approvals.note END,
+             updated_at = NOW()`,
+          [
+            updatedRow.employeeId,
+            updatedRow.departmentId,
+            weekStart,
+            weekEnd,
+            updatedRow.workDays,
+            updatedRow.holidayWorkDays,
+            updatedRow.totalWorkMinutes,
+            updatedRow.substituteEarnedDays,
+            nextStatus,
+            nextStatus === "APPROVED" ? actor.id : null,
+            nextStatus === "APPROVED" ? actor.name : "",
+            note,
+          ]
+        );
+        updatedRow.status = nextStatus;
+        if (nextStatus === "APPROVED") {
+          updatedRow.approvedByName = actor.name;
+        }
+      }
+
+      return NextResponse.json({
+        success: true,
+        weekStart,
+        weekEnd,
+        weeklyDepartments: actor.allowedDepartments,
+        rows: rebuilt.rows,
+      });
+    }
 
     if (action === "DECIDE" || action === "BATCH_APPROVE") {
       const targetEmpIds: number[] =

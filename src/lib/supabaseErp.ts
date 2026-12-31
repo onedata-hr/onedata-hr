@@ -24,7 +24,7 @@ export function getErpPool(): Pool {
     globalForErpPool.erpPool = new Pool({
       connectionString: cleanConnStr,
       ssl: { rejectUnauthorized: false },
-      max: 5,
+      max: 8,
       idleTimeoutMillis: 10000,
       connectionTimeoutMillis: 10000,
       allowExitOnIdle: true,

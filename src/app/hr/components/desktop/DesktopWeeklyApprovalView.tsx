@@ -6,9 +6,11 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Edit3,
   RefreshCw,
   RotateCcw,
-  XCircle,
+  Save,
+  X,
 } from "lucide-react";
 import { hrApiFetch } from "@/lib/hrClientApi";
 import { formatMinutesAsHoursText } from "@/lib/hrStandaloneDomain";
@@ -35,7 +37,7 @@ interface WeeklyApprovalApiResponse {
   weekEnd: string;
   weeklyDepartments: WeeklyDeptOption[];
   rows: HrWeeklyApprovalRow[];
-  summary: {
+  summary?: {
     totalMembers: number;
     pendingCount: number;
     approvedCount: number;
@@ -45,6 +47,18 @@ interface WeeklyApprovalApiResponse {
   };
 }
 
+interface ManualDayDraft {
+  workDate: string;
+  dowLabel: string;
+  isWeekend: boolean;
+  mode: "WORK" | "OFF";
+  clockInHm: string;
+  clockOutHm: string;
+}
+
+// 탭 재진입 시 즉시 화면을 보여주기 위한 모듈 캐시 (Stale-While-Revalidate)
+let cachedWeeklyPayload: WeeklyApprovalApiResponse | null = null;
+
 function addDaysYmd(ymd: string, deltaDays: number): string {
   const dt = new Date(`${ymd}T00:00:00Z`);
   if (!Number.isFinite(dt.getTime())) return ymd;
@@ -52,20 +66,70 @@ function addDaysYmd(ymd: string, deltaDays: number): string {
   return dt.toISOString().slice(0, 10);
 }
 
+function formatNumericHmInput(raw: string): string {
+  const digits = raw.replace(/\D/g, "").slice(0, 4);
+  if (digits.length <= 2) return digits;
+  return `${digits.slice(0, 2)}:${digits.slice(2)}`;
+}
+
+function normalizeHmOnBlur(raw: string, fallback: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 0) return fallback;
+  let hh = 0;
+  let mm = 0;
+  if (digits.length <= 2) {
+    hh = Number(digits);
+    mm = 0;
+  } else if (digits.length === 3) {
+    hh = Number(digits.slice(0, 1));
+    mm = Number(digits.slice(1, 3));
+  } else {
+    hh = Number(digits.slice(0, 2));
+    mm = Number(digits.slice(2, 4));
+  }
+  hh = Math.min(23, Math.max(0, Number.isFinite(hh) ? hh : 0));
+  mm = Math.min(59, Math.max(0, Number.isFinite(mm) ? mm : 0));
+  return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+
 export function DesktopWeeklyApprovalView({
   onError,
   onNotify,
 }: HrDesktopViewProps) {
-  const [weekStart, setWeekStart] = useState<string>("");
-  const [weekEnd, setWeekEnd] = useState<string>("");
-  const [weeklyDepartments, setWeeklyDepartments] = useState<WeeklyDeptOption[]>([]);
-  const [rows, setRows] = useState<HrWeeklyApprovalRow[]>([]);
+  const [weekStart, setWeekStart] = useState<string>(
+    () => cachedWeeklyPayload?.weekStart || ""
+  );
+  const [weekEnd, setWeekEnd] = useState<string>(
+    () => cachedWeeklyPayload?.weekEnd || ""
+  );
+  const [weeklyDepartments, setWeeklyDepartments] = useState<WeeklyDeptOption[]>(
+    () => cachedWeeklyPayload?.weeklyDepartments || []
+  );
+  const [rows, setRows] = useState<HrWeeklyApprovalRow[]>(
+    () => cachedWeeklyPayload?.rows || []
+  );
   const [deptFilter, setDeptFilter] = useState<string>("ALL");
   const [statusFilter, setStatusFilter] = useState<"ALL" | HrApprovalStatus>("ALL");
   const [keyword, setKeyword] = useState<string>("");
   const [selectedEmpIds, setSelectedEmpIds] = useState<number[]>([]);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  // 주간 수동입력·수정 모달 상태
+  const [manualTarget, setManualTarget] = useState<HrWeeklyApprovalRow | null>(
+    null
+  );
+  const [manualDays, setManualDays] = useState<ManualDayDraft[]>([]);
+  const [manualNote, setManualNote] = useState<string>("");
+
+  const applyResponse = useCallback((res: WeeklyApprovalApiResponse) => {
+    cachedWeeklyPayload = res;
+    setWeekStart(res.weekStart);
+    setWeekEnd(res.weekEnd);
+    setWeeklyDepartments(res.weeklyDepartments || []);
+    setRows(res.rows || []);
+    setSelectedEmpIds([]);
+  }, []);
 
   const loadData = useCallback(
     async (targetWeekStart?: string) => {
@@ -77,11 +141,7 @@ export function DesktopWeeklyApprovalView({
         const res = await hrApiFetch<WeeklyApprovalApiResponse>(
           `/api/hr/weekly-approvals${qs.toString() ? `?${qs.toString()}` : ""}`
         );
-        setWeekStart(res.weekStart);
-        setWeekEnd(res.weekEnd);
-        setWeeklyDepartments(res.weeklyDepartments || []);
-        setRows(res.rows || []);
-        setSelectedEmpIds([]);
+        applyResponse(res);
       } catch (err) {
         onError(
           err instanceof Error
@@ -92,11 +152,11 @@ export function DesktopWeeklyApprovalView({
         setLoading(false);
       }
     },
-    [weekStart, onError]
+    [weekStart, applyResponse, onError]
   );
 
   useEffect(() => {
-    void loadData("");
+    void loadData(cachedWeeklyPayload?.weekStart || "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -120,11 +180,10 @@ export function DesktopWeeklyApprovalView({
   const audit = useMemo(() => {
     const total = filteredRows.length;
     const approved = filteredRows.filter((r) => r.status === "APPROVED").length;
-    const pending = filteredRows.filter((r) => r.status === "PENDING").length;
-    const rejected = filteredRows.filter((r) => r.status === "REJECTED").length;
+    const pending = filteredRows.filter((r) => r.status !== "APPROVED").length;
     const overFive = filteredRows.filter((r) => r.workDays > 5).length;
     const earned = filteredRows.reduce((s, r) => s + r.substituteEarnedDays, 0);
-    return { total, approved, pending, rejected, overFive, earned };
+    return { total, approved, pending, overFive, earned };
   }, [filteredRows]);
 
   const dayHeaders = useMemo(() => {
@@ -169,12 +228,87 @@ export function DesktopWeeklyApprovalView({
     );
   };
 
+  const openManualModal = (row: HrWeeklyApprovalRow) => {
+    setManualTarget(row);
+    setManualNote(row.note || "");
+    setManualDays(
+      row.dailyLogs.map((d) => ({
+        workDate: d.workDate,
+        dowLabel: d.dowLabel,
+        isWeekend: d.isWeekend,
+        mode: d.worked ? "WORK" : "OFF",
+        clockInHm: d.worked && d.clockInHm !== "-" ? d.clockInHm : "09:00",
+        clockOutHm: d.worked && d.clockOutHm !== "-" ? d.clockOutHm : "18:00",
+      }))
+    );
+  };
+
+  const updateManualDay = (
+    idx: number,
+    patch: Partial<ManualDayDraft>
+  ) => {
+    setManualDays((prev) =>
+      prev.map((item, i) => (i === idx ? { ...item, ...patch } : item))
+    );
+  };
+
+  const handleSaveManualWeek = async (approveImmediately: boolean) => {
+    if (!manualTarget || !weekStart || busy) return;
+    setBusy(true);
+    try {
+      const normalizedEntries = manualDays.map((d) => ({
+        workDate: d.workDate,
+        mode: d.mode,
+        clockInHm:
+          d.mode === "WORK" ? normalizeHmOnBlur(d.clockInHm, "09:00") : "",
+        clockOutHm:
+          d.mode === "WORK" && d.clockOutHm.trim()
+            ? normalizeHmOnBlur(d.clockOutHm, "18:00")
+            : "",
+      }));
+
+      const res = await hrApiFetch<WeeklyApprovalApiResponse>(
+        "/api/hr/weekly-approvals",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            action: "MANUAL_WEEK_SAVE",
+            employeeId: manualTarget.employeeId,
+            weekStart,
+            entries: normalizedEntries,
+            note: manualNote.trim(),
+            approveImmediately,
+          }),
+        }
+      );
+      applyResponse(res);
+      onNotify(
+        approveImmediately
+          ? `${manualTarget.employeeName} 주간 출퇴근 수동입력 및 승인이 완료되었습니다.`
+          : `${manualTarget.employeeName} 주간 출퇴근 수동입력이 반영되었습니다.`
+      );
+      setManualTarget(null);
+    } catch (err) {
+      onError(
+        err instanceof Error ? err.message : "수동입력 저장에 실패했습니다."
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const handleDecideSingle = async (
     row: HrWeeklyApprovalRow,
     decision: HrApprovalStatus
   ) => {
     if (!weekStart) return;
     setBusy(true);
+    // 낙관적 즉시 UI 반영으로 체감 지연 제거
+    setRows((prev) =>
+      prev.map((r) =>
+        r.employeeId === row.employeeId ? { ...r, status: decision } : r
+      )
+    );
     try {
       await hrApiFetch("/api/hr/weekly-approvals", {
         method: "POST",
@@ -188,9 +322,10 @@ export function DesktopWeeklyApprovalView({
       onNotify(
         `${row.employeeName} 주간 근태가 '${HR_APPROVAL_STATUS_LABELS[decision]}' 처리되었습니다.`
       );
-      await loadData(weekStart);
+      void loadData(weekStart);
     } catch (err) {
       onError(err instanceof Error ? err.message : "주간 근태 승인 처리에 실패했습니다.");
+      void loadData(weekStart);
     } finally {
       setBusy(false);
     }
@@ -202,13 +337,19 @@ export function DesktopWeeklyApprovalView({
       selectedEmpIds.length > 0
         ? selectedEmpIds
         : filteredRows
-            .filter((r) => r.status === "PENDING")
+            .filter((r) => r.status !== "APPROVED")
             .map((r) => r.employeeId);
     if (targetIds.length === 0) {
       onError("승인할 대상 구성원이 없습니다.");
       return;
     }
     setBusy(true);
+    const idSet = new Set(targetIds);
+    setRows((prev) =>
+      prev.map((r) =>
+        idSet.has(r.employeeId) ? { ...r, status: "APPROVED" } : r
+      )
+    );
     try {
       const res = await hrApiFetch<{ success: true; updatedCount: number }>(
         "/api/hr/weekly-approvals",
@@ -222,9 +363,10 @@ export function DesktopWeeklyApprovalView({
         }
       );
       onNotify(`${res.updatedCount}명의 주간 근태가 일괄 승인되었습니다.`);
-      await loadData(weekStart);
+      void loadData(weekStart);
     } catch (err) {
       onError(err instanceof Error ? err.message : "일괄 승인에 실패했습니다.");
+      void loadData(weekStart);
     } finally {
       setBusy(false);
     }
@@ -296,7 +438,6 @@ export function DesktopWeeklyApprovalView({
               <option value="ALL">전체</option>
               <option value="PENDING">대기</option>
               <option value="APPROVED">승인</option>
-              <option value="REJECTED">반려</option>
             </select>
           </HrField>
 
@@ -354,24 +495,24 @@ export function DesktopWeeklyApprovalView({
                     onChange={toggleAll}
                   />
                 </th>
-                <th>조치</th>
-                <th>조직</th>
-                <th>성명</th>
+                <th className="whitespace-nowrap">조치</th>
+                <th className="whitespace-nowrap">조직</th>
+                <th className="whitespace-nowrap">성명</th>
                 {dayHeaders.map((dh) => (
                   <th
                     key={dh.workDate}
-                    className={`text-center ${
+                    className={`text-center whitespace-nowrap ${
                       dh.isWeekend ? "text-[var(--hr-danger)]" : ""
                     }`}
                   >
                     {dh.label}
                   </th>
                 ))}
-                <th className="text-right">근로일수</th>
-                <th className="text-right">휴일근무</th>
-                <th className="text-right">총 근로시간</th>
-                <th className="text-right">대체휴무 발생</th>
-                <th>승인상태</th>
+                <th className="text-right whitespace-nowrap">근로일수</th>
+                <th className="text-right whitespace-nowrap">휴일근무</th>
+                <th className="text-right whitespace-nowrap">총 근로시간</th>
+                <th className="text-right whitespace-nowrap">대체휴무 발생</th>
+                <th className="whitespace-nowrap">승인상태</th>
               </tr>
             </thead>
             <tbody>
@@ -402,7 +543,7 @@ export function DesktopWeeklyApprovalView({
                         onChange={() => toggleOne(row.employeeId)}
                       />
                     </td>
-                    <td>
+                    <td className="whitespace-nowrap">
                       <div className="flex items-center gap-1">
                         {row.status !== "APPROVED" ? (
                           <button
@@ -415,18 +556,16 @@ export function DesktopWeeklyApprovalView({
                             <span>승인</span>
                           </button>
                         ) : null}
-                        {row.status !== "REJECTED" ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void handleDecideSingle(row, "REJECTED")}
-                            className="hr-btn hr-btn-sm whitespace-nowrap"
-                          >
-                            <XCircle className="w-3 h-3" />
-                            <span>반려</span>
-                          </button>
-                        ) : null}
-                        {row.status !== "PENDING" ? (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => openManualModal(row)}
+                          className="hr-btn hr-btn-sm whitespace-nowrap"
+                        >
+                          <Edit3 className="w-3 h-3" />
+                          <span>수동입력</span>
+                        </button>
+                        {row.status === "APPROVED" ? (
                           <button
                             type="button"
                             disabled={busy}
@@ -439,13 +578,13 @@ export function DesktopWeeklyApprovalView({
                         ) : null}
                       </div>
                     </td>
-                    <td>
+                    <td className="whitespace-nowrap">
                       <div className="text-xs font-bold">{row.departmentName}</div>
                       <div className="text-[11px] text-[var(--hr-ink-muted)]">
                         {row.companyName}
                       </div>
                     </td>
-                    <td>
+                    <td className="whitespace-nowrap">
                       <div className="font-bold">{row.employeeName}</div>
                       <div className="text-[11px] text-[var(--hr-ink-muted)]">
                         {row.positionName || "-"} · {row.employeeNo}
@@ -474,12 +613,14 @@ export function DesktopWeeklyApprovalView({
                       return (
                         <td
                           key={d.workDate}
-                          className={`text-center font-mono text-[11px] !py-1.5 !px-1.5 ${
+                          onClick={() => openManualModal(row)}
+                          title="클릭하여 수동입력·수정"
+                          className={`text-center font-mono text-[11px] !py-1.5 !px-1.5 cursor-pointer hover:bg-[var(--hr-hover)] ${
                             d.isWeekend ? "bg-[var(--hr-bg-subtle)]" : ""
                           }`}
                         >
                           {d.worked ? (
-                            <div className="flex flex-col items-center gap-0.5 leading-tight">
+                            <div className="flex flex-col items-center gap-0.5 leading-tight whitespace-nowrap">
                               <span className="font-bold text-[var(--hr-accent)]">
                                 출 {d.clockInHm}
                               </span>
@@ -507,25 +648,27 @@ export function DesktopWeeklyApprovalView({
                               }
                             />
                           ) : (
-                            <span className="text-[var(--hr-ink-muted)]">휴무</span>
+                            <span className="text-[var(--hr-ink-muted)] whitespace-nowrap">
+                              휴무
+                            </span>
                           )}
                         </td>
                       );
                     })}
-                    <td className="text-right font-mono font-bold">
+                    <td className="text-right font-mono font-bold whitespace-nowrap">
                       {row.workDays > 5 ? (
                         <HrBadge label={`${row.workDays}일`} tone="alert" />
                       ) : (
                         <span>{row.workDays}일</span>
                       )}
                     </td>
-                    <td className="text-right font-mono">
+                    <td className="text-right font-mono whitespace-nowrap">
                       {row.holidayWorkDays > 0 ? `${row.holidayWorkDays}일` : "-"}
                     </td>
-                    <td className="text-right font-mono">
+                    <td className="text-right font-mono whitespace-nowrap">
                       {formatMinutesAsHoursText(row.totalWorkMinutes)}
                     </td>
-                    <td className="text-right font-mono font-bold">
+                    <td className="text-right font-mono font-bold whitespace-nowrap">
                       {row.substituteEarnedDays > 0 ? (
                         <HrBadge
                           label={`+${row.substituteEarnedDays}일`}
@@ -535,17 +678,13 @@ export function DesktopWeeklyApprovalView({
                         <span className="text-[var(--hr-ink-muted)]">0일</span>
                       )}
                     </td>
-                    <td>
+                    <td className="whitespace-nowrap">
                       <div className="flex flex-col gap-0.5">
                         <HrBadge
-                          label={HR_APPROVAL_STATUS_LABELS[row.status]}
-                          tone={
-                            row.status === "APPROVED"
-                              ? "accent"
-                              : row.status === "REJECTED"
-                              ? "alert"
-                              : "neutral"
+                          label={
+                            row.status === "APPROVED" ? "승인" : "대기"
                           }
+                          tone={row.status === "APPROVED" ? "accent" : "neutral"}
                         />
                         {row.approvedByName ? (
                           <span className="text-[10px] text-[var(--hr-ink-muted)]">
@@ -566,8 +705,7 @@ export function DesktopWeeklyApprovalView({
       <div className="hr-audit-bar">
         <div className="flex flex-wrap items-center gap-2 whitespace-nowrap">
           <span>
-            대상 {audit.total}명 = 승인 {audit.approved}명 + 대기 {audit.pending}명 + 반려{" "}
-            {audit.rejected}명
+            대상 {audit.total}명 = 승인 {audit.approved}명 + 대기 {audit.pending}명
           </span>
           <HrBadge
             label={`5일 초과 ${audit.overFive}명 · 대체휴무 발생 ${audit.earned}일`}
@@ -584,6 +722,202 @@ export function DesktopWeeklyApprovalView({
           <span>주간 근태 일괄 승인</span>
         </button>
       </div>
+
+      {/* 주간 7일 출퇴근 수동입력·수정 모달 */}
+      {manualTarget ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 hr-overlay"
+        >
+          <div className="hr-panel w-full max-w-2xl p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between pb-2.5 border-b border-[var(--hr-border)]">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="text-sm font-bold whitespace-nowrap">
+                  주간 근태 수동입력·수정
+                </span>
+                <span className="text-xs text-[var(--hr-ink-muted)] truncate">
+                  {manualTarget.employeeName} ({manualTarget.employeeNo}) ·{" "}
+                  {manualTarget.departmentName} · {weekStart} ~ {weekEnd}
+                </span>
+              </div>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setManualTarget(null)}
+                className="hr-btn hr-btn-sm"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-[var(--hr-ink-muted)]">
+                일자별 근무 여부를 선택하고 24시간제 시각(예: 0900 → 09:00)을 입력하십시오.
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setManualDays((prev) =>
+                    prev.map((d) =>
+                      d.isWeekend
+                        ? { ...d, mode: "OFF" }
+                        : {
+                            ...d,
+                            mode: "WORK",
+                            clockInHm: d.clockInHm || "09:00",
+                            clockOutHm: d.clockOutHm || "18:00",
+                          }
+                    )
+                  )
+                }
+                className="hr-btn hr-btn-sm whitespace-nowrap"
+              >
+                평일 09:00~18:00 일괄채움
+              </button>
+            </div>
+
+            <div className="hr-grid-wrap">
+              <table className="hr-grid">
+                <thead>
+                  <tr>
+                    <th className="whitespace-nowrap">일자</th>
+                    <th className="whitespace-nowrap">구분</th>
+                    <th className="whitespace-nowrap">출근시각</th>
+                    <th className="whitespace-nowrap">퇴근시각</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {manualDays.map((d, idx) => (
+                    <tr key={d.workDate}>
+                      <td
+                        className={`font-mono font-bold whitespace-nowrap ${
+                          d.isWeekend ? "text-[var(--hr-danger)]" : ""
+                        }`}
+                      >
+                        {d.workDate} ({d.dowLabel})
+                      </td>
+                      <td className="whitespace-nowrap">
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              updateManualDay(idx, {
+                                mode: "WORK",
+                                clockInHm: d.clockInHm || "09:00",
+                                clockOutHm: d.clockOutHm || "18:00",
+                              })
+                            }
+                            className={`hr-btn hr-btn-sm whitespace-nowrap ${
+                              d.mode === "WORK" ? "hr-btn-primary" : ""
+                            }`}
+                          >
+                            출근
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => updateManualDay(idx, { mode: "OFF" })}
+                            className={`hr-btn hr-btn-sm whitespace-nowrap ${
+                              d.mode === "OFF" ? "hr-btn-primary" : ""
+                            }`}
+                          >
+                            휴무
+                          </button>
+                        </div>
+                      </td>
+                      <td className="whitespace-nowrap">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={5}
+                          disabled={d.mode === "OFF"}
+                          placeholder="09:00"
+                          value={d.mode === "WORK" ? d.clockInHm : ""}
+                          onChange={(e) =>
+                            updateManualDay(idx, {
+                              clockInHm: formatNumericHmInput(e.target.value),
+                            })
+                          }
+                          onBlur={() =>
+                            updateManualDay(idx, {
+                              clockInHm: normalizeHmOnBlur(d.clockInHm, "09:00"),
+                            })
+                          }
+                          className="hr-input w-24 font-mono text-center disabled:opacity-40"
+                        />
+                      </td>
+                      <td className="whitespace-nowrap">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={5}
+                          disabled={d.mode === "OFF"}
+                          placeholder="18:00"
+                          value={d.mode === "WORK" ? d.clockOutHm : ""}
+                          onChange={(e) =>
+                            updateManualDay(idx, {
+                              clockOutHm: formatNumericHmInput(e.target.value),
+                            })
+                          }
+                          onBlur={() => {
+                            if (!d.clockOutHm.trim()) return;
+                            updateManualDay(idx, {
+                              clockOutHm: normalizeHmOnBlur(
+                                d.clockOutHm,
+                                "18:00"
+                              ),
+                            });
+                          }}
+                          className="hr-input w-24 font-mono text-center disabled:opacity-40"
+                        />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <HrField label="비고 (수동입력 사유)">
+              <input
+                type="text"
+                value={manualNote}
+                onChange={(e) => setManualNote(e.target.value)}
+                placeholder="종이 출퇴근기록부 반영, 누락 보정 등"
+                className="hr-input w-full"
+              />
+            </HrField>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[var(--hr-border)]">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setManualTarget(null)}
+                className="hr-btn whitespace-nowrap"
+              >
+                취소
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleSaveManualWeek(false)}
+                className="hr-btn whitespace-nowrap"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span>수동입력 저장</span>
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void handleSaveManualWeek(true)}
+                className="hr-btn hr-btn-primary whitespace-nowrap"
+              >
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                <span>저장 후 즉시 승인</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
