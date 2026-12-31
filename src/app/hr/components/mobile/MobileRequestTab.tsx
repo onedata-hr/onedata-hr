@@ -32,18 +32,18 @@ export interface MobileRequestTabProps {
 }
 
 const REQUEST_TYPE_OPTIONS: HrRequestType[] = [
+  "OVERTIME",
   "ANNUAL",
   "HALF_AM",
   "HALF_PM",
   "FAMILY_EVENT",
-  "MATERNITY_LEAVE",
   "SICK_LEAVE",
   "MILITARY_TRAINING",
+  "MATERNITY_LEAVE",
+  "GENERAL_DOC",
   "PARENTAL_LEAVE",
   "MILITARY_LOA",
   "SICK_LOA",
-  "OVERTIME",
-  "GENERAL_DOC",
 ];
 
 const TIME_REQUIRED_TYPES = new Set<HrRequestType>(["OVERTIME"]);
@@ -73,11 +73,11 @@ export function MobileRequestTab({
   const todayYmd = data.selectedDate || getKstTodayYmd();
   const isManagerOrAdmin = data.user.roleCode !== "EMPLOYEE";
 
-  const [requestType, setRequestType] = useState<HrRequestType>("ANNUAL");
-  const [title, setTitle] = useState("연차 신청");
+  const [requestType, setRequestType] = useState<HrRequestType>("OVERTIME");
+  const [title, setTitle] = useState("초과근무 신청");
   const [startDate, setStartDate] = useState(todayYmd);
   const [endDate, setEndDate] = useState(todayYmd);
-  const [startTime, setStartTime] = useState("14:00");
+  const [startTime, setStartTime] = useState("18:00");
   const [endTime, setEndTime] = useState("18:00");
   const [reason, setReason] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -782,6 +782,51 @@ const filteredRequests = useMemo(() => {
           <HrBadge label={`차감일수 ${deductDays}일`} tone="primary" />
         </div>
 
+        {/* 빈도순 1클릭 빠른 선택 */}
+        <div className="grid grid-cols-4 gap-1.5">
+          <button
+            type="button"
+            onClick={() => handleTypeChange("OVERTIME")}
+            className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
+              requestType === "OVERTIME" ? "hr-btn-primary" : ""
+            }`}
+          >
+            초과근무
+          </button>
+          <button
+            type="button"
+            disabled={!data.substituteLeaveStatus?.eligible}
+            onClick={() => handleTypeChange("SUBSTITUTE_LEAVE")}
+            className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
+              requestType === "SUBSTITUTE_LEAVE" ? "hr-btn-primary" : ""
+            }`}
+          >
+            대체휴무
+          </button>
+          <button
+            type="button"
+            onClick={() => handleTypeChange("ANNUAL")}
+            className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
+              requestType === "ANNUAL" ? "hr-btn-primary" : ""
+            }`}
+          >
+            연차
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              handleTypeChange(requestType === "HALF_AM" ? "HALF_PM" : "HALF_AM")
+            }
+            className={`hr-btn h-9 text-xs justify-center whitespace-nowrap ${
+              requestType === "HALF_AM" || requestType === "HALF_PM"
+                ? "hr-btn-primary"
+                : ""
+            }`}
+          >
+            {requestType === "HALF_PM" ? "오후반차" : "반차"}
+          </button>
+        </div>
+
         <div className="grid grid-cols-2 gap-2">
           <HrField label="신청유형" required>
             <HrMobileSelect
@@ -789,39 +834,16 @@ const filteredRequests = useMemo(() => {
               value={requestType}
               onChange={(val) => handleTypeChange(val as HrRequestType)}
               options={[
-                ...REQUEST_TYPE_OPTIONS.map((opt): HrMobileSelectOption => {
-                  const group =
-                    opt === "ANNUAL" || opt === "HALF_AM" || opt === "HALF_PM"
-                      ? "연차·반차"
-                      : opt === "FAMILY_EVENT" ||
-                        opt === "MATERNITY_LEAVE" ||
-                        opt === "SICK_LEAVE" ||
-                        opt === "MILITARY_TRAINING"
-                      ? "휴무 신청"
-                      : opt === "PARENTAL_LEAVE" ||
-                        opt === "MILITARY_LOA" ||
-                        opt === "SICK_LOA"
-                      ? "휴직 신청"
-                      : "근무·일반";
-                  const description =
-                    opt === "ANNUAL"
-                      ? "연차 1일 차감"
-                      : opt === "HALF_AM" || opt === "HALF_PM"
-                      ? "연차 0.5일 차감"
-                      : opt === "OVERTIME" || opt === "GENERAL_DOC"
-                      ? undefined
-                      : "연차 미차감";
-                  return {
-                    value: opt,
-                    label: HR_REQUEST_TYPE_LABELS[opt],
-                    group,
-                    description,
-                  };
-                }),
+                {
+                  value: "OVERTIME",
+                  label: HR_REQUEST_TYPE_LABELS["OVERTIME"],
+                  group: "1. 초과근무 · 대체휴무",
+                  description: "연장·야간·휴일근로 신청",
+                },
                 {
                   value: "SUBSTITUTE_LEAVE",
                   label: "대체휴무",
-                  group: "휴무 신청",
+                  group: "1. 초과근무 · 대체휴무",
                   disabled: !data.substituteLeaveStatus?.eligible,
                   description: !data.substituteLeaveStatus?.isWeeklyApprovalDept
                     ? "불가 · 주간승인 조직 전용"
@@ -829,6 +851,32 @@ const filteredRequests = useMemo(() => {
                     ? `가능 · 가용 ${data.substituteLeaveStatus.availableDays}일`
                     : `불가 · 지난 1주 ${data.substituteLeaveStatus.lastWeekWorkDays}일 근무`,
                 },
+                ...REQUEST_TYPE_OPTIONS.filter((opt) => opt !== "OVERTIME").map(
+                  (opt): HrMobileSelectOption => {
+                    const group =
+                      opt === "ANNUAL" || opt === "HALF_AM" || opt === "HALF_PM"
+                        ? "2. 연차 · 반차"
+                        : opt === "PARENTAL_LEAVE" ||
+                          opt === "MILITARY_LOA" ||
+                          opt === "SICK_LOA"
+                        ? "4. 휴직 신청"
+                        : "3. 그 외 휴가 · 기안";
+                    const description =
+                      opt === "ANNUAL"
+                        ? "연차 1일 차감"
+                        : opt === "HALF_AM" || opt === "HALF_PM"
+                        ? "연차 0.5일 차감"
+                        : opt === "GENERAL_DOC"
+                        ? undefined
+                        : "연차 미차감";
+                    return {
+                      value: opt,
+                      label: HR_REQUEST_TYPE_LABELS[opt],
+                      group,
+                      description,
+                    };
+                  }
+                ),
               ]}
             />
           </HrField>
